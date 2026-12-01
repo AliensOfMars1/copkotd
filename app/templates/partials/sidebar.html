@@ -62,6 +62,18 @@
 </ul>
 
 <div class="sidebar-actions">
+  <a class="sidebar-action-btn {% if request.endpoint == 'auth.change_password' %}active{% endif %}"
+     href="{{ url_for('auth.change_password') }}"
+     title="Change password">
+    <i class="bi bi-key"></i>
+    <span>Change Password</span>
+  </a>
+  <a class="sidebar-action-btn sidebar-action-btn-danger"
+     href="{{ url_for('auth.logout') }}"
+     title="Logout">
+    <i class="bi bi-box-arrow-right"></i>
+    <span>Logout</span>
+<div class="sidebar-actions">
   <a class="sidebar-action-btn"
      href="{{ url_for('auth.logout') }}"
      title="Logout">

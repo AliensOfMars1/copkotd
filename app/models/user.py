@@ -35,6 +35,15 @@ class User(UserMixin, db.Model):
         uselist=False,
     )
 
+    # ── Password reset (forgot password flow) ───────────────
+    reset_token = db.Column(db.String(128), nullable=True, index=True)
+    reset_token_expires = db.Column(db.DateTime, nullable=True)
+
+    # ── Force change on first login (scope C, optional) ─────
+    must_change_password = db.Column(
+        db.Boolean, default=False, nullable=False,
+    )
+
     def set_password(self, raw):
         self.password_hash = bcrypt.generate_password_hash(raw).decode("utf-8")
 

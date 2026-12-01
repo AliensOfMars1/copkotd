@@ -517,6 +517,66 @@
   }
 }
 
+/* ============================================ */
+/* SIDEBAR ACTIONS (revised)                     */
+/* ============================================ */
+.sidebar-actions {
+  margin-top: auto;
+  padding: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.sidebar-action-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  color: #cfd3d6;
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-action-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.sidebar-action-btn.active {
+  background: rgba(196, 163, 90, 0.15);
+  color: #c4a35a;
+}
+
+.sidebar-action-btn-danger:hover {
+  background: rgba(239, 68, 68, 0.15);
+  color: #fca5a5;
+}
+
+.sidebar-action-btn i {
+  font-size: 1.1rem;
+  width: 22px;
+  text-align: center;
+}
+
+/* Login page — forgot password link */
+.login-help {
+  font-size: 0.8rem;
+  color: #c4a35a !important;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.15s ease;
+}
+.login-help:hover {
+  color: #b8942f !important;
+  text-decoration: underline;
+}
+
 
 /* ============================================ */
 /* SIDEBAR ACTIONS (bottom)                      */

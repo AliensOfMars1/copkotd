@@ -5,28 +5,62 @@
 <div class="dash-header mb-4">
   <div class="dash-greeting">
     <h1 class="dash-title">Good {{ 'morning' if now.hour < 12 else ('afternoon' if now.hour < 17 else 'evening') }}, {{ current_user.first_name }}</h1>
-    <p class="dash-subtitle">{{ now.strftime('%A, %B %d, %Y') }} · Ministry reporting & compliance.</p>
+    <p class="dash-subtitle">{{ now.strftime('%A, %B %d, %Y') }} · Review and approve ministry reports.</p>
   </div>
 </div>
 
-<div class="card shadow-sm border-0 mb-4">
-  <div class="card-body text-center py-5">
-    <div class="mb-3" style="font-size: 3rem;">📋</div>
-    <h3 class="mb-2">Compliance Module Coming Soon</h3>
-    <p class="text-muted mb-0" style="max-width: 500px; margin: 0 auto;">
-      This dashboard will track ministry report submissions, KPIs, and underperformance flags
-       <strong>Reporting module is currently under development by the tech team. pls check back soon for updates</strong>
-    </p>
+<div class="row g-3 mb-4 stat-grid">
+  <div class="col-6 col-lg-4">
+    <div class="stat-card stat-card-warning">
+      <div class="stat-icon"><i class="bi bi-hourglass-split"></i></div>
+      <div class="stat-body">
+        <div class="stat-label">Pending Review</div>
+        <div class="stat-value">{{ stats.pending_count }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-4">
+    <div class="stat-card stat-card-success">
+      <div class="stat-icon"><i class="bi bi-check-circle-fill"></i></div>
+      <div class="stat-body">
+        <div class="stat-label">Total Approved</div>
+        <div class="stat-value">{{ stats.total_approved }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-4">
+    <div class="stat-card stat-card-danger">
+      <div class="stat-icon"><i class="bi bi-x-circle-fill"></i></div>
+      <div class="stat-body">
+        <div class="stat-label">Total Rejected</div>
+        <div class="stat-value">{{ stats.rejected_count }}</div>
+      </div>
+    </div>
   </div>
 </div>
 
-<div class="card shadow-sm border-0">
-  <div class="card-header bg-white"><strong>What to expect</strong></div>
+<div class="card shadow-sm border-0 border-start border-4 border-warning">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <strong><i class="bi bi-inbox-fill me-2"></i> Awaiting Your Review</strong>
+    <a href="{{ url_for('ministry_reports.list_reports') }}" class="small">View all reports</a>
+  </div>
   <ul class="list-group list-group-flush">
-    <li class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i> Monthly ministry report submissions</li>
-    <li class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i> KPI tracking (souls, programs, attendance)</li>
-    <li class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i> Underperformance flags</li>
-    <li class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i> Approval workflow</li>
+    {% for r in pending_reports %}
+    <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+      <div style="min-width: 0; overflow: hidden; flex: 1 1 auto;">
+        <div class="fw-semibold text-truncate">{{ r.ministry.name }} · {{ r.reporting_month }}</div>
+        <div class="text-muted small">Submitted by {{ r.submitter.full_name if r.submitter else 'Unknown' }} on {{ r.submitted_at.strftime('%b %d') }}</div>
+      </div>
+      <a href="{{ url_for('ministry_reports.view_report', report_id=r.id) }}" class="btn btn-sm btn-primary flex-shrink-0">
+        Review
+      </a>
+    </li>
+    {% else %}
+    <li class="list-group-item text-center text-muted py-4">
+      <i class="bi bi-check2-circle fs-3 d-block mb-2 text-success"></i>
+      You're all caught up! No pending reports to review.
+    </li>
+    {% endfor %}
   </ul>
 </div>
 {% endblock %}

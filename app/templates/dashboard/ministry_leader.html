@@ -7,27 +7,74 @@
     <h1 class="dash-title">Good {{ 'morning' if now.hour < 12 else ('afternoon' if now.hour < 17 else 'evening') }}, {{ current_user.first_name }}</h1>
     <p class="dash-subtitle">{{ now.strftime('%A, %B %d, %Y') }}{% if current_user.ministry %} · {{ current_user.ministry.name }} Ministry{% endif %}</p>
   </div>
+  <div class="dash-header-actions">
+    <a href="{{ url_for('ministry_reports.submit_report') }}" class="btn btn-primary btn-sm">
+      <i class="bi bi-plus-lg"></i> Submit Report
+    </a>
+  </div>
 </div>
 
-<div class="card shadow-sm border-0 mb-4">
-  <div class="card-body text-center py-5">
-    <div class="mb-3" style="font-size: 3rem;">⛪</div>
-    <h3 class="mb-2">Ministry Module Coming Soon</h3>
-    <p class="text-muted mb-0" style="max-width: 500px; margin: 0 auto;">
-      This dashboard will let you submit monthly ministry reports, track attendance,
-      and follow up on new converts once <strong> Attendance &amp; Ministry Reporting is currently under development by the tech team. pls check back soon for updates</strong>
-    </p>
+<div class="row g-3 mb-4 stat-grid">
+  <div class="col-6 col-lg-4">
+    <div class="stat-card stat-card-primary">
+      <div class="stat-icon"><i class="bi bi-file-earmark-text"></i></div>
+      <div class="stat-body">
+        <div class="stat-label">Recent Submissions</div>
+        <div class="stat-value">{{ stats.total_reports }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-4">
+    <div class="stat-card stat-card-success">
+      <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
+      <div class="stat-body">
+        <div class="stat-label">Approved</div>
+        <div class="stat-value">{{ stats.approved }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-4">
+    <div class="stat-card stat-card-warning">
+      <div class="stat-icon"><i class="bi bi-clock-history"></i></div>
+      <div class="stat-body">
+        <div class="stat-label">Pending Review</div>
+        <div class="stat-value">{{ stats.pending }}</div>
+      </div>
+    </div>
   </div>
 </div>
 
 <div class="card shadow-sm border-0">
-  <div class="card-header bg-white"><strong>What to expect</strong></div>
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <strong>Your Recent Reports</strong>
+    <a href="{{ url_for('ministry_reports.list_reports') }}" class="small">View all</a>
+  </div>
   <ul class="list-group list-group-flush">
-    <li class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i> Submit monthly ministry reports</li>
-    <li class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i> Track meeting attendance</li>
-    <li class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i> Record souls won &amp; new converts</li>
-    <li class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i> Assign mentors &amp; track new-convert classes</li>
-    <li class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i> Ministry-specific KPI overview</li>
+    {% for r in reports %}
+    <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+      <div style="min-width: 0; overflow: hidden; flex: 1 1 auto;">
+        <a href="{{ url_for('ministry_reports.view_report', report_id=r.id) }}" class="text-decoration-none fw-semibold text-truncate d-block">
+          {{ r.reporting_month }} Report
+        </a>
+        <div class="text-muted small">Submitted {{ r.created_at.strftime('%b %d, %Y') }}</div>
+      </div>
+      
+      {% if r.status == 'approved' %}
+        <span class="badge bg-success flex-shrink-0">Approved</span>
+      {% elif r.status == 'rejected' %}
+        <div class="d-flex gap-2 flex-shrink-0">
+            <span class="badge bg-danger">Rejected</span>
+            <a href="{{ url_for('ministry_reports.edit_report', report_id=r.id) }}" class="btn btn-sm btn-warning py-0 px-2" style="font-size: 0.75rem;">Edit</a>
+        </div>
+      {% elif r.status == 'submitted' %}
+        <span class="badge bg-warning text-dark flex-shrink-0">Pending</span>
+      {% endif %}
+    </li>
+    {% else %}
+    <li class="list-group-item text-center text-muted py-4">
+      No reports submitted yet. Click "Submit Report" to get started.
+    </li>
+    {% endfor %}
   </ul>
 </div>
 {% endblock %}

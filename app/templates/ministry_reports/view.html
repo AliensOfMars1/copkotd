@@ -1,0 +1,146 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Report Details - {{ report.reporting_month }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h2 class="mb-0">Ministry Report Details</h2>
+    <p class="text-muted mb-0">{{ report.ministry.name }} · {{ report.reporting_month }}</p>
+  </div>
+  <a href="{{ url_for('ministry_reports.list_reports') }}" class="btn btn-outline-secondary btn-sm">Back to List</a>
+</div>
+
+<div class="row g-4">
+  <!-- Main Details -->
+  <div class="col-lg-8">
+    
+    <!-- Section 1 -->
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header bg-white"><strong>1. Meetings & Attendance</strong></div>
+      <div class="card-body row g-3">
+        <div class="col-6 col-md-3"><small class="text-muted d-block">Meetings Held</small> <span class="fs-5 fw-bold">{{ report.meetings_held }}</span></div>
+        <div class="col-6 col-md-3"><small class="text-muted d-block">Total Attendance</small> <span class="fs-5 fw-bold">{{ report.total_attendance }}</span></div>
+        <div class="col-6 col-md-3"><small class="text-muted d-block">Avg Attendance</small> <span class="fs-5 fw-bold">{{ report.average_attendance }}</span></div>
+      </div>
+    </div>
+
+    <!-- Section 2 -->
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header bg-white"><strong>2. Evangelism & Discipleship</strong></div>
+      <div class="card-body row g-3">
+        <div class="col-6 col-md-3"><small class="text-muted d-block">Souls Won</small> <span class="fs-5 fw-bold">{{ report.souls_won }}</span></div>
+        <div class="col-6 col-md-3"><small class="text-muted d-block">Souls Retained</small> <span class="fs-5 fw-bold">{{ report.souls_retained }}</span></div>
+        <div class="col-6 col-md-3"><small class="text-muted d-block">Water Baptized</small> <span class="fs-5 fw-bold">{{ report.water_baptized }}</span></div>
+        <div class="col-6 col-md-3"><small class="text-muted d-block">Mentors Assigned</small> <span class="fs-5 fw-bold">{{ report.mentors_assigned }}</span></div>
+        <div class="col-6 col-md-3"><small class="text-muted d-block">New Converts Class</small> <span class="fs-5 fw-bold">{{ report.new_converts_class }}</span></div>
+        <div class="col-6 col-md-3"><small class="text-muted d-block">Integrated into Min.</small> <span class="fs-5 fw-bold">{{ report.integrated_into_ministry }}</span></div>
+      </div>
+    </div>
+
+    <!-- Section 3 -->
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header bg-white"><strong>3. Activities & Finance</strong></div>
+      <div class="card-body">
+        <h6 class="text-muted mb-2">Activities Description</h6>
+        <p class="mb-4">{{ report.activities_description or 'No description provided.' }}</p>
+        
+        <div class="row g-3 border-top pt-3">
+          <div class="col-6 col-md-3"><small class="text-muted d-block">Total Offering</small> <span class="fw-bold">GH₵ {{ report.total_offering }}</span></div>
+          <div class="col-6 col-md-3"><small class="text-muted d-block">Other Income</small> <span class="fw-bold">GH₵ {{ report.other_income }}</span></div>
+          <div class="col-6 col-md-3"><small class="text-muted d-block">Total Expenditure</small> <span class="fw-bold">GH₵ {{ report.total_expenditure }}</span></div>
+          <div class="col-6 col-md-3"><small class="text-muted d-block">Balance</small> <span class="fw-bold text-success">GH₵ {{ report.balance }}</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4 -->
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header bg-white"><strong>4. Challenges & Plans</strong></div>
+      <div class="card-body">
+        <h6 class="text-muted mb-2">Challenges</h6>
+        <p class="mb-4">{{ report.challenges or 'None reported.' }}</p>
+        
+        <h6 class="text-muted mb-2">Plans for Next Month</h6>
+        <p class="mb-4">{{ report.planned_activities or 'None provided.' }}</p>
+        
+        <div class="row g-3 border-top pt-3">
+          <div class="col-6 col-md-3"><small class="text-muted d-block">Target Souls</small> <span class="fw-bold">{{ report.target_souls }}</span></div>
+          <div class="col-6 col-md-3"><small class="text-muted d-block">Projected Growth</small> <span class="fw-bold">+{{ report.projected_attendance_growth }}</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar / Status Info -->
+  <div class="col-lg-4">
+    <div class="card shadow-sm border-0 mb-4">
+      <div class="card-header bg-white"><strong>Report Status</strong></div>
+      <div class="card-body">
+        <div class="mb-3">
+          <small class="text-muted d-block">Status</small>
+          {% if report.status == 'approved' %}
+            <span class="badge bg-success fs-6">Approved</span>
+          {% elif report.status == 'rejected' %}
+            <span class="badge bg-danger fs-6">Rejected</span>
+          {% elif report.status == 'submitted' %}
+            <span class="badge bg-warning text-dark fs-6">Pending Review</span>
+          {% else %}
+            <span class="badge bg-secondary fs-6">Draft</span>
+          {% endif %}
+        </div>
+        
+        <div class="mb-3">
+          <small class="text-muted d-block">Submitted By</small>
+          <span>{{ report.submitter.full_name if report.submitter else 'Unknown' }}</span>
+        </div>
+        
+        <div class="mb-3">
+          <small class="text-muted d-block">Submitted At</small>
+          <span>{{ report.submitted_at.strftime('%b %d, %Y at %I:%M %p') if report.submitted_at else '—' }}</span>
+        </div>
+
+        {% if report.reviewed_by %}
+        <div class="mb-3 pt-3 border-top">
+          <small class="text-muted d-block">Reviewed By</small>
+          <span>{{ report.reviewer.full_name }}</span>
+        </div>
+        <div class="mb-3">
+          <small class="text-muted d-block">Review Notes</small>
+          <span class="fst-italic">"{{ report.review_notes or 'No notes provided.' }}"</span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Compliance Review Actions -->
+{% if report.status == 'submitted' and current_user.role in ['compliance_officer', 'super_admin'] %}
+<div class="card shadow-sm border-0 mt-4 border-start border-4 border-warning">
+  <div class="card-header bg-white"><strong>Review Action</strong></div>
+  <div class="card-body">
+    
+    <form method="post" action="{{ url_for('ministry_reports.approve_report', report_id=report.id) }}" class="mb-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="form-label">Approval Notes (Optional)</label>
+      <textarea name="review_notes" class="form-control mb-2" rows="2" placeholder="Great work, approved..."></textarea>
+      <button type="submit" class="btn btn-success w-100">
+        <i class="bi bi-check-circle"></i> Approve Report
+      </button>
+    </form>
+
+    <hr>
+
+    <form method="post" action="{{ url_for('ministry_reports.reject_report', report_id=report.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="form-label text-danger">Rejection Reason (Required)</label>
+      <textarea name="review_notes" class="form-control mb-2" rows="2" required placeholder="Please explain what needs to be fixed..."></textarea>
+      <button type="submit" class="btn btn-outline-danger w-100">
+        <i class="bi bi-x-circle"></i> Reject Report
+      </button>
+    </form>
+
+  </div>
+</div>
+{% endif %}
+{% endblock %}

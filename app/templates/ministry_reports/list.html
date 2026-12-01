@@ -1,0 +1,113 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Ministry Reports{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h2 class="mb-0">Ministry Reports</h2>
+    <p class="text-muted small mb-0">Track monthly submissions and compliance</p>
+  </div>
+  
+  {% if current_user.role == 'ministry_leader' %}
+  <a href="{{ url_for('ministry_reports.submit_report') }}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-lg"></i> Submit New Report
+  </a>
+  {% endif %}
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- DESKTOP TABLE (>= md)                                      -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="card shadow-sm border-0 d-none d-md-block">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Month</th>
+          <th>Ministry</th>
+          <th>Submitted By</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reports %}
+        <tr>
+          <td class="fw-semibold">{{ r.reporting_month }}</td>
+          <td>{{ r.ministry.name }}</td>
+          <td>{{ r.submitter.full_name if r.submitter else '—' }}</td>
+          <td>
+            {% if r.status == 'approved' %}
+              <span class="badge bg-success">Approved</span>
+            {% elif r.status == 'rejected' %}
+              <span class="badge bg-danger">Rejected</span>
+            {% elif r.status == 'submitted' %}
+              <span class="badge bg-warning text-dark">Pending Review</span>
+            {% else %}
+              <span class="badge bg-secondary">Draft</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <a href="{{ url_for('ministry_reports.view_report', report_id=r.id) }}" class="btn btn-sm btn-outline-primary">View</a>
+            {% if r.status == 'rejected' and current_user.role == 'ministry_leader' %}
+            <a href="{{ url_for('ministry_reports.edit_report', report_id=r.id) }}" class="btn btn-sm btn-warning">Edit</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-4">No reports submitted yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════ -->
+<!-- MOBILE CARD VIEW (< md)                                    -->
+<!-- ══════════════════════════════════════════════════════════ -->
+<div class="d-md-none">
+  {% for r in reports %}
+  <div class="card shadow-sm border-0 mb-2">
+    <div class="card-body py-3 px-3">
+      
+      <!-- Header: Month & Status -->
+      <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+        <div style="min-width: 0;">
+          <div class="fw-bold text-dark text-truncate">{{ r.reporting_month }} Report</div>
+          <div class="text-muted small">{{ r.ministry.name }}</div>
+        </div>
+        
+        {% if r.status == 'approved' %}
+          <span class="badge bg-success flex-shrink-0">Approved</span>
+        {% elif r.status == 'rejected' %}
+          <span class="badge bg-danger flex-shrink-0">Rejected</span>
+        {% elif r.status == 'submitted' %}
+          <span class="badge bg-warning text-dark flex-shrink-0">Pending</span>
+        {% endif %}
+      </div>
+
+      <!-- Submitter Info -->
+      <div class="text-muted small mb-3">
+        By {{ r.submitter.full_name if r.submitter else '—' }} on {{ r.submitted_at.strftime('%b %d, %Y') if r.submitted_at else '—' }}
+      </div>
+
+      <!-- Actions -->
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('ministry_reports.view_report', report_id=r.id) }}" class="btn btn-sm btn-outline-secondary flex-grow-1">
+          View Details
+        </a>
+        {% if r.status == 'rejected' and current_user.role == 'ministry_leader' %}
+        <a href="{{ url_for('ministry_reports.edit_report', report_id=r.id) }}" class="btn btn-sm btn-warning flex-grow-1">
+          Edit
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="text-center text-muted py-4 bg-white rounded shadow-sm border-0">
+    No reports submitted yet.
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

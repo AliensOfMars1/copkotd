@@ -4,7 +4,6 @@
 {% block public_content %}
 <div class="login-page">
 
-  {# ── Left: Image / Branding panel ──────────────────────── #}
   <div class="login-hero">
     <div class="login-hero-overlay"></div>
     <div class="login-hero-content">
@@ -20,7 +19,6 @@
     </div>
   </div>
 
-  {# ── Right: Login form ─────────────────────────────────── #}
   <div class="login-form-panel">
     <div class="login-form-wrap">
 
@@ -32,7 +30,6 @@
       <form method="post" novalidate class="login-form">
         {{ form.hidden_tag() }}
 
-        {# Email field #}
         <div class="login-field">
           {{ form.email.label(class="login-label") }}
           <div class="login-input-wrap">
@@ -44,7 +41,6 @@
           {% endfor %}
         </div>
 
-        {# Password field with visibility toggle #}
         <div class="login-field">
           {{ form.password.label(class="login-label") }}
           <div class="login-input-wrap">
@@ -59,13 +55,14 @@
           {% endfor %}
         </div>
 
-        {# Remember me + forgot link #}
         <div class="login-meta">
           <label class="login-checkbox">
             {{ form.remember(class="login-checkbox-input") }}
             <span>Remember me</span>
           </label>
-          <span class="login-help">Contact admin if you forgot your password</span>
+          <a href="{{ url_for('auth.forgot_password') }}" class="login-help">
+            Forgot your password?
+          </a>
         </div>
 
         <button type="submit" class="login-submit">
@@ -86,7 +83,6 @@
 </div>
 
 <script>
-  // Password visibility toggle
   (function () {
     const toggle = document.getElementById('toggle-password');
     const input = document.getElementById('password-input');

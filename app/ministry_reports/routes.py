@@ -12,7 +12,7 @@ ministry_reports_bp = Blueprint("ministry_reports", __name__, url_prefix="/minis
 
 @ministry_reports_bp.route("/", methods=["GET"])
 @login_required
-@role_required(Role.MINISTRY_LEADER, Role.SUPER_ADMIN, Role.ADMIN)
+@role_required(Role.MINISTRY_LEADER, Role.SUPER_ADMIN, Role.ADMIN, Role.COMPLIANCE_OFFICER)
 def list_reports():
     """View reports. Ministry leaders see only their own; Admins see all."""
     if current_user.role == Role.MINISTRY_LEADER:
@@ -23,6 +23,7 @@ def list_reports():
         reports = MinistryReport.query.order_by(MinistryReport.reporting_month.desc()).all()
         
     return render_template("ministry_reports/list.html", reports=reports)
+
 
 
 @ministry_reports_bp.route("/new", methods=["GET", "POST"])
@@ -76,3 +77,97 @@ def submit_report():
         form.reporting_month.data = datetime.utcnow().strftime("%Y-%m")
 
     return render_template("ministry_reports/form.html", form=form)
+
+@ministry_reports_bp.route("/<int:report_id>")
+@login_required
+@role_required(Role.MINISTRY_LEADER, Role.SUPER_ADMIN, Role.ADMIN, Role.COMPLIANCE_OFFICER)
+def view_report(report_id):
+    """View the full details of a submitted report."""
+    report = MinistryReport.query.get_or_404(report_id)
+    
+    # Security check: Ministry leaders can only view their own ministry's reports
+    if current_user.role == Role.MINISTRY_LEADER and report.ministry_id != current_user.ministry_id:
+        flash("You do not have permission to view that report.", "danger")
+        return redirect(url_for("ministry_reports.list_reports"))
+
+    return render_template("ministry_reports/view.html", report=report)
+
+@ministry_reports_bp.route("/<int:report_id>/approve", methods=["POST"])
+@login_required
+@role_required(Role.COMPLIANCE_OFFICER, Role.SUPER_ADMIN)
+def approve_report(report_id):
+    report = MinistryReport.query.get_or_404(report_id)
+    
+    if report.status != "submitted":
+        flash("Only submitted reports can be approved.", "warning")
+        return redirect(url_for("ministry_reports.view_report", report_id=report.id))
+
+    report.status = "approved"
+    report.reviewed_by = current_user.id
+    report.reviewed_at = datetime.utcnow()
+    report.review_notes = request.form.get("review_notes", "").strip()
+    
+    db.session.commit()
+    flash("Report approved successfully.", "success")
+    return redirect(url_for("ministry_reports.view_report", report_id=report.id))
+
+
+@ministry_reports_bp.route("/<int:report_id>/reject", methods=["POST"])
+@login_required
+@role_required(Role.COMPLIANCE_OFFICER, Role.SUPER_ADMIN)
+def reject_report(report_id):
+    report = MinistryReport.query.get_or_404(report_id)
+    
+    if report.status != "submitted":
+        flash("Only submitted reports can be rejected.", "warning")
+        return redirect(url_for("ministry_reports.view_report", report_id=report.id))
+
+    notes = request.form.get("review_notes", "").strip()
+    if not notes:
+        flash("You must provide a reason when rejecting a report.", "danger")
+        return redirect(url_for("ministry_reports.view_report", report_id=report.id))
+
+    report.status = "rejected"
+    report.reviewed_by = current_user.id
+    report.reviewed_at = datetime.utcnow()
+    report.review_notes = notes
+    
+    db.session.commit()
+    flash("Report rejected. The Ministry Leader has been notified (via dashboard).", "info")
+    return redirect(url_for("ministry_reports.view_report", report_id=report.id))
+
+@ministry_reports_bp.route("/<int:report_id>/edit", methods=["GET", "POST"])
+@login_required
+@role_required(Role.MINISTRY_LEADER)
+def edit_report(report_id):
+    """Allow a Ministry Leader to edit a rejected report and resubmit it."""
+    report = MinistryReport.query.get_or_404(report_id)
+    
+    # Security: Ensure they only edit their own ministry's report, and only if rejected
+    if report.ministry_id != current_user.ministry_id or report.status != 'rejected':
+        flash("You can only edit your own rejected reports.", "danger")
+        return redirect(url_for("ministry_reports.list_reports"))
+
+    form = MinistryReportForm(obj=report)
+    
+    if form.validate_on_submit():
+        # Update all fields from form
+        form.populate_obj(report)
+        
+        # Recalculate balance
+        report.balance = (report.total_offering + report.other_income) - report.total_expenditure
+        
+        # Reset status to submitted for review
+        report.status = "submitted"
+        report.submitted_at = datetime.utcnow()
+        
+        # Clear old review data
+        report.reviewed_by = None
+        report.reviewed_at = None
+        report.review_notes = None
+        
+        db.session.commit()
+        flash("Report updated and resubmitted successfully.", "success")
+        return redirect(url_for("ministry_reports.list_reports"))
+
+    return render_template("ministry_reports/form.html", form=form, is_edit=True)

@@ -51,6 +51,15 @@
   </li>
   {% endif %}
 
+  {% if current_user.role in ['ministry_leader', 'super_admin', 'admin', 'compliance_officer'] %}
+  <li class="nav-item">
+    <a class="nav-link {% if request.endpoint and request.endpoint.startswith('ministry_reports.') %}active{% endif %}"
+       href="{{ url_for('ministry_reports.list_reports') }}">
+      <i class="bi bi-file-earmark-bar-graph"></i> <span>Ministry Reports</span>
+    </a>
+  </li>
+  {% endif %}
+
   {% if current_user.role == 'super_admin' %}
   <li class="nav-item">
     <a class="nav-link {% if request.endpoint and request.endpoint.startswith('users.') %}active{% endif %}"
@@ -69,12 +78,6 @@
     <span>Change Password</span>
   </a>
   <a class="sidebar-action-btn sidebar-action-btn-danger"
-     href="{{ url_for('auth.logout') }}"
-     title="Logout">
-    <i class="bi bi-box-arrow-right"></i>
-    <span>Logout</span>
-<div class="sidebar-actions">
-  <a class="sidebar-action-btn"
      href="{{ url_for('auth.logout') }}"
      title="Logout">
     <i class="bi bi-box-arrow-right"></i>

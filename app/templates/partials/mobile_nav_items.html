@@ -56,7 +56,17 @@
 </li>
 {% endif %}
 
-{# ── Users ── #}
+{# ── Ministry Reports (NEW) ── #}
+{% if current_user.role in ['ministry_leader', 'super_admin', 'admin', 'compliance_officer'] %}
+<li>
+  <a href="{{ url_for('ministry_reports.list_reports') }}"
+     class="{% if request.endpoint and request.endpoint.startswith('ministry_reports.') %}active{% endif %}">
+    <i class="bi bi-file-earmark-bar-graph"></i> <span>Ministry Reports</span>
+  </a>
+</li>
+{% endif %}
+
+{# ── Users / Admins ── #}
 {% if current_user.role == 'super_admin' %}
 <li>
   <a href="{{ url_for('users.list_users') }}"
@@ -65,3 +75,11 @@
   </a>
 </li>
 {% endif %}
+
+{# ── Settings / Change Password (NEW) ── #}
+<li>
+  <a href="{{ url_for('auth.change_password') }}"
+     class="{% if request.endpoint == 'auth.change_password' %}active{% endif %}">
+    <i class="bi bi-key"></i> <span>Change Password</span>
+  </a>
+</li>

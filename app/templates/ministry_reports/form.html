@@ -1,0 +1,95 @@
+{% extends "base_dashboard.html" %}
+{% block title %}{{ 'Edit Report' if is_edit else 'Submit Monthly Report' }}{% endblock %}
+
+{% block content %}
+<div class="dash-header mb-4">
+  <div class="dash-greeting">
+    <h1 class="dash-title">{{ 'Edit & Resubmit Report' if is_edit else 'Submit Monthly Report' }}</h1>
+    <p class="dash-subtitle">Fill out the report for {{ current_user.ministry.name }}</p>
+  </div>
+  <div class="dash-header-actions">
+    <a href="{{ url_for('ministry_reports.list_reports') }}" class="btn btn-outline-secondary btn-sm">Back to Reports</a>
+  </div>
+</div>
+
+<form method="post" novalidate>
+  {{ form.hidden_tag() }}
+
+  <div class="row g-4">
+    <!-- Left Column -->
+    <div class="col-lg-6">
+      <!-- Section 1: Meetings -->
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white"><strong><i class="bi bi-calendar-check text-primary me-2"></i> 1. Meetings & Attendance</strong></div>
+        <div class="card-body row g-3">
+          <div class="col-12">
+            {{ form.reporting_month.label(class="form-label") }}
+            {{ form.reporting_month(class="form-control" + (" is-invalid" if form.reporting_month.errors else ""), type="month", readonly=is_edit) }}
+            {% for e in form.reporting_month.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+            {% if is_edit %}<div class="form-text">You cannot change the month of an existing report.</div>{% endif %}
+          </div>
+          <div class="col-6">{{ form.meetings_held.label(class="form-label") }}{{ form.meetings_held(class="form-control") }}</div>
+          <div class="col-6">{{ form.total_attendance.label(class="form-label") }}{{ form.total_attendance(class="form-control") }}</div>
+          <div class="col-6">{{ form.average_attendance.label(class="form-label") }}{{ form.average_attendance(class="form-control") }}</div>
+        </div>
+      </div>
+
+      <!-- Section 2: Evangelism -->
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white"><strong><i class="bi bi-heart-pulse text-danger me-2"></i> 2. Evangelism & Discipleship</strong></div>
+        <div class="card-body row g-3">
+          <div class="col-6">{{ form.souls_won.label(class="form-label") }}{{ form.souls_won(class="form-control") }}</div>
+          <div class="col-6">{{ form.souls_retained.label(class="form-label") }}{{ form.souls_retained(class="form-control") }}</div>
+          <div class="col-6">{{ form.water_baptized.label(class="form-label") }}{{ form.water_baptized(class="form-control") }}</div>
+          <div class="col-6">{{ form.mentors_assigned.label(class="form-label") }}{{ form.mentors_assigned(class="form-control") }}</div>
+          <div class="col-6">{{ form.new_converts_class.label(class="form-label") }}{{ form.new_converts_class(class="form-control") }}</div>
+          <div class="col-6">{{ form.integrated_into_ministry.label(class="form-label") }}{{ form.integrated_into_ministry(class="form-control") }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column -->
+    <div class="col-lg-6">
+      <!-- Section 3: Activities & Finance -->
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white"><strong><i class="bi bi-cash-coin text-success me-2"></i> 3. Activities & Finance (GH₵)</strong></div>
+        <div class="card-body row g-3">
+          <div class="col-12">
+            {{ form.activities_description.label(class="form-label") }}
+            {{ form.activities_description(class="form-control", rows="3", placeholder="List activities conducted this month and their impact...") }}
+          </div>
+          <div class="col-6">{{ form.total_offering.label(class="form-label") }}{{ form.total_offering(class="form-control") }}</div>
+          <div class="col-6">{{ form.other_income.label(class="form-label") }}{{ form.other_income(class="form-control") }}</div>
+          <div class="col-12">{{ form.total_expenditure.label(class="form-label") }}{{ form.total_expenditure(class="form-control") }}</div>
+        </div>
+      </div>
+
+      <!-- Section 4: Challenges & Plans -->
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white"><strong><i class="bi bi-arrow-right-circle text-info me-2"></i> 4. Challenges & Plans</strong></div>
+        <div class="card-body row g-3">
+          <div class="col-12">
+            {{ form.challenges.label(class="form-label") }}
+            {{ form.challenges(class="form-control", rows="2") }}
+          </div>
+          <div class="col-12">
+            {{ form.planned_activities.label(class="form-label") }}
+            {{ form.planned_activities(class="form-control", rows="2") }}
+          </div>
+          <div class="col-6">{{ form.target_souls.label(class="form-label") }}{{ form.target_souls(class="form-control") }}</div>
+          <div class="col-6">{{ form.projected_attendance_growth.label(class="form-label") }}{{ form.projected_attendance_growth(class="form-control") }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2 mb-5">
+    {% if is_edit %}
+      <button type="submit" class="btn btn-warning text-dark">Resubmit  to Compliance Officer</button>
+    {% else %}
+      {{ form.submit(class="btn btn-primary", value="Submit Report to Compliance Officer") }}
+    {% endif %}
+    <a href="{{ url_for('ministry_reports.list_reports') }}" class="btn btn-outline-secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}

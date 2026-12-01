@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from flask import Blueprint, render_template
-from flask_login import login_required
+from flask_login import login_required, current_user
 from app.auth.decorators import role_required
 from app.utils.roles import Role
 from app.utils.birthdays import (
@@ -155,13 +155,30 @@ def financial_officer():
     )
 
 
-# ── Compliance Officer (placeholder) ───────────────────────
+# ── Compliance Officer ─────────────────────────────────────
 @dashboard_bp.route("/compliance-officer")
 @login_required
 @role_required(Role.COMPLIANCE_OFFICER, Role.SUPER_ADMIN)
 def compliance_officer():
+    from app.models.ministry_report import MinistryReport
+    
+    # Fetch all reports, newest first
+    all_reports = MinistryReport.query.order_by(MinistryReport.submitted_at.desc()).all()
+    
+    # Calculate stats
+    pending_reports = [r for r in all_reports if r.status == 'submitted']
+    approved_this_month = sum(1 for r in all_reports if r.status == 'approved' and r.reviewed_at and r.reviewed_at.month == datetime.utcnow().month)
+    
+    stats = {
+        "pending_count": len(pending_reports),
+        "total_approved": sum(1 for r in all_reports if r.status == 'approved'),
+        "rejected_count": sum(1 for r in all_reports if r.status == 'rejected'),
+    }
+    
     return render_template(
         "dashboard/compliance_officer.html",
+        pending_reports=pending_reports,
+        stats=stats,
         now=datetime.utcnow(),
     )
 
@@ -188,13 +205,35 @@ def programs_officer():
     )
 
 
-# ── Ministry Leader (placeholder) ──────────────────────────
+# ── Ministry Leader  ──────────────────────────
 @dashboard_bp.route("/ministry-leader")
 @login_required
 @role_required(Role.MINISTRY_LEADER, Role.SUPER_ADMIN)
 def ministry_leader():
+    from app.models.ministry_report import MinistryReport
+    
+    # Fetch reports for this specific ministry
+    reports = []
+    if current_user.ministry_id:
+        reports = MinistryReport.query.filter_by(
+            ministry_id=current_user.ministry_id
+        ).order_by(MinistryReport.reporting_month.desc()).limit(5).all()
+
+    # Calculate stats
+    total_reports = len(reports)
+    approved_reports = sum(1 for r in reports if r.status == 'approved')
+    pending_reports = sum(1 for r in reports if r.status == 'submitted')
+
+    stats = {
+        "total_reports": total_reports,
+        "approved": approved_reports,
+        "pending": pending_reports,
+    }
+
     return render_template(
         "dashboard/ministry_leader.html",
+        reports=reports,
+        stats=stats,
         now=datetime.utcnow(),
     )
 

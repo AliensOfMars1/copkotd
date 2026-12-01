@@ -1,3 +1,5 @@
+# app/models/__init__.py
+
 from app.models.ministry import Ministry
 from app.models.user import User
 from app.models.member import Member
@@ -7,6 +9,9 @@ from app.models.site_setting import SiteSetting
 from app.models.gallery import GalleryPhoto
 from app.models.health import HealthArticle
 
+# ── Phase 3 Models ──
+from app.models.member_ministry import MemberMinistry
+from app.models.ministry_report import MinistryReport
 
 __all__ = [
     "Ministry",
@@ -17,4 +22,6 @@ __all__ = [
     "SiteSetting",
     "GalleryPhoto",
     "HealthArticle",
+    "MemberMinistry",
+    "MinistryReport",
 ]

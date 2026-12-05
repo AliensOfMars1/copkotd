@@ -49,6 +49,37 @@
   </div>
 </div>
 
+<!-- Attendance Overview -->
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <strong><i class="bi bi-calendar-check-fill text-primary me-2"></i> Attendance Overview (Year-To-Date)</strong>
+    <a href="{{ url_for('attendance.list_events') }}" class="small">Manage Attendance</a>
+  </div>
+  <div class="card-body">
+    <div class="row g-4 text-center">
+      <div class="col-md-3 border-end">
+        <div class="text-muted small mb-1">Sunday Services Held</div>
+        <div class="fs-3 fw-bold text-dark">{{ stats.sunday_count }}</div>
+      </div>
+      <div class="col-md-3 border-end">
+        <div class="text-muted small mb-1">Avg. Sunday Attendance</div>
+        <div class="fs-3 fw-bold text-primary">{{ stats.sunday_avg }}</div>
+      </div>
+      <div class="col-md-3 border-end">
+        <div class="text-muted small mb-1">Mid-Week Services</div>
+        <div class="fs-3 fw-bold text-dark">{{ stats.midweek_count }}</div>
+      </div>
+      <div class="col-md-3">
+        <div class="text-muted small mb-1">Avg. Mid-Week Attendance</div>
+        <div class="fs-3 fw-bold text-success">{{ stats.midweek_avg }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Pastoral Care Alert -->
+{% include "partials/missing_members_alert.html" %}
+
 <div class="row g-4">
   <!-- Age Demographics -->
   <div class="col-lg-6">

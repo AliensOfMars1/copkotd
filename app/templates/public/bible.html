@@ -1,0 +1,557 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Read the Bible - The Church Of Pentecost Kwabenya Old Town English Assembly
+{% endblock %}
+
+{% block head_extra %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/indexhelper.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/bible.css') }}">
+{% endblock %}
+
+{% block public_content %}
+
+<div class="bible-page">
+
+    <!-- NAVIGATION -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+
+            <div class="hamburger" id="hamburger">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </div>
+
+            <div class="nav-brand">
+                <div class="logo-icon">
+                    <img src="{{ url_for('static', filename='images/kotdlogo.jpg') }}"
+                         alt="The Church of Pentecost Kwabenya Central English Assembly Logo">
+                </div>
+
+                <span class="logo-text">
+                    THE CHURCH OF PENTECOST<br>
+                    Kwabenya Old Town English Asm
+                </span>
+            </div>
+
+            <ul class="nav-menu" id="nav-menu">
+                <li class="nav-item"><a href="{{ url_for('main.index') }}" class="nav-link active">Home</a></li>
+                <li class="nav-item"><a href="{{ url_for('main.index') }}#welcomesection" class="nav-link">About</a></li>
+                <li class="nav-item"><a href="{{ url_for('main.index') }}#sermonsection" class="nav-link">Sermons</a></li>
+                <li class="nav-item"><a href="{{ url_for('main.index') }}" class="nav-link">Events</a></li>
+                <li class="nav-item"><a href="{{ url_for('announcements.announcements') }}" class="nav-link">Announcements</a></li>
+                <li class="nav-item"><a href="{{ url_for('gallery.gallery') }}" class="nav-link">Gallery</a></li>
+                <li class="nav-item"><a href="{{ url_for('health.health_list') }}" class="nav-link">Health</a></li>
+                <li class="nav-item"><a href="{{ url_for('main.index') }}#ministriessection" class="nav-link">Ministries</a></li>
+                <li class="nav-item"><a href="{{ url_for('main.index') }}#givingsection" class="nav-link cta-nav">Give</a></li>
+            </ul>
+
+        </div>
+    </nav>
+
+
+    <!-- MOBILE MENU OVERLAY -->
+    <div class="mobile-menu-overlay" id="mobile-menu-overlay">
+
+        <div class="mobile-menu-container">
+
+            <div class="mobile-menu-header">
+
+                <div class="mobile-logo">
+                    <div class="logo-icon">
+                        <img src="{{ url_for('static', filename='images/kotdlogo.jpg') }}" alt="Logo">
+                    </div>
+
+                    <span>THE CHURCH OF PENTECOST KWABENYA OLD TOWN ENGLISH ASSEMBLY</span>
+                </div>
+
+                <button class="mobile-menu-close" id="mobile-menu-close">✕</button>
+
+            </div>
+
+
+            <div class="mobile-menu-content">
+
+                <div class="mobile-menu-section">
+                    <h3 class="mobile-menu-title">GET INVOLVED</h3>
+
+                    <ul class="mobile-menu-list">
+                        <li><a href="#">Worship with us</a></li>
+                        <li><a href="{{ url_for('main.bible') }}">Bible</a></li>
+                        <li><a href="#eventssection">Events <span class="menu-subtitle">Meaningful experiences</span></a></li>
+                        <li><a href="{{ url_for('announcements.announcements') }}">Announcements <span class="menu-subtitle">Latest updates</span></a></li>
+                        <li><a href="{{ url_for('gallery.gallery') }}">Gallery <span class="menu-subtitle">Photos & Memories</span></a></li>
+                        <li><a href="{{ url_for('health.health_list') }}">Health <span class="menu-subtitle">Articles & Wellness</span></a></li>
+                        <li><a href="#">Salvation <span class="menu-subtitle">Receive God's grace</span></a></li>
+                        <li><a href="#">Baptism <span class="menu-subtitle">Celebrate new beginnings</span></a></li>
+                        <li><a href="https://form.svhrt.com/6af7f9cfa9ba5f7a4379ccdb" target="_blank" rel="noopener">Need Prayer? <span class="menu-subtitle">Support through faith</span></a></li>
+                    </ul>
+                </div>
+
+
+                <div class="mobile-menu-section">
+                    <h3 class="mobile-menu-title">DISCOVER</h3>
+
+                    <ul class="mobile-menu-list">
+                        <li><a href="{{ url_for('main.bible') }}">Read the Bible <span class="menu-subtitle">King James Version and Twi</span></a></li>
+                        <li><a href="#sermonsection">Sermons</a></li>
+                        <li><a href="#">Study Guides</a></li>
+                    </ul>
+                </div>
+
+
+                <div class="mobile-menu-section">
+                    <h3 class="mobile-menu-title">MINISTRIES</h3>
+
+                    <ul class="mobile-menu-list">
+                        <li><a href="#ministriessection">Children's Ministry</a></li>
+                        <li><a href="#ministriessection">Pentecost Men's Ministry</a></li>
+                        <li><a href="#ministriessection">Women's Ministry</a></li>
+                        <li><a href="#ministriessection">Youth Ministry</a></li>
+                        <li><a href="#ministriessection">Evangelism Ministry</a></li>
+                    </ul>
+                </div>
+
+
+                <div class="mobile-menu-section">
+                    <h3 class="mobile-menu-title">ABOUT</h3>
+
+                    <ul class="mobile-menu-list">
+                        <li><a href="{{ url_for('main.about') }}">The Church Of Pentecost Kwabenya Old Town</a></li>
+                        <li><a href="#">Beliefs & Values</a></li>
+                        <li><a href="{{ url_for('auth.login') }}">Staff Only Login</a></li>
+                    </ul>
+                </div>
+
+
+                <div class="mobile-menu-contact">
+                    <p>📞 (055)-987-4842 / (054)-153-9243</p>
+                    <p>📍 opposite Papa's Pizza- Kwabenya</p>
+                </div>
+
+
+                <div class="mobile-menu-legal">
+                    <a href="#">Cookies</a>
+                    <a href="#">Terms</a>
+                    <a href="#">Privacy Policy</a>
+                    <a href="{{ url_for('auth.login') }}" class="staff-login-mobile">Staff Only Login</a>
+                </div>
+
+
+                <div class="mobile-menu-copyright">
+                    <p>© 2021 The Church Of Pentecost Kwabenya Old Town</p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- BIBLE PAGE CONTENT -->
+    <main class="bible-main">
+
+        <!-- HERO SECTION -->
+        <section class="bible-hero">
+
+            <div class="bible-hero-inner">
+
+                <span class="bible-eyebrow">
+                    SCRIPTURE FOR EVERY DAY
+                </span>
+
+                <h1>Read the Bible</h1>
+
+                <p>
+                    Stay rooted in the Word, wherever you are.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- BIBLE READER -->
+        <section class="bible-reader-wrap">
+
+            <div class="bible-reader-card">
+
+                <!-- READER CONTROLS -->
+                <div class="bible-toolbar">
+
+                    <div class="bible-select-group">
+                        <label for="bible-version">Translation</label>
+
+                        <select id="bible-version" class="form-select">
+                            <option value="KJV">English: King James Version</option>
+                            <option value="OAKCB">Twi: Akuapem</option>
+                            <option value="OASCB">Twi: Asante</option>
+                        </select>
+                    </div>
+
+
+                    <div class="bible-select-group">
+                        <label for="bible-book">Book</label>
+
+                        <select id="bible-book" class="form-select" disabled>
+                            <option>Loading books…</option>
+                        </select>
+                    </div>
+
+
+                    <div class="bible-select-group">
+                        <label for="bible-chapter">Chapter</label>
+
+                        <select id="bible-chapter" class="form-select" disabled>
+                            <option>—</option>
+                        </select>
+                    </div>
+
+
+                    <div class="bible-select-group">
+                        <label for="bible-verse">Verse</label>
+
+                        <select id="bible-verse" class="form-select" disabled>
+                            <option value="">All verses</option>
+                        </select>
+                    </div>
+
+
+                    <div class="bible-font-controls">
+
+                        <span>Text size</span>
+
+                        <div>
+                            <button id="font-decrease"
+                                    type="button"
+                                    aria-label="Decrease text size">
+                                A-
+                            </button>
+
+                            <button id="font-increase"
+                                    type="button"
+                                    aria-label="Increase text size">
+                                A+
+                            </button>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- SEARCH -->
+                <form class="bible-search" id="bible-search-form">
+
+                    <label class="visually-hidden" for="bible-search-input">
+                        Search a reference or words in this book
+                    </label>
+
+                    <input
+                        id="bible-search-input"
+                        class="form-control"
+                        type="search"
+                        placeholder="Find a reference (John 3:16) or words in this book"
+                    >
+
+                    <button class="btn btn-primary" type="submit">
+                        Search
+                    </button>
+
+                </form>
+
+
+                <!-- VERSE DISPLAY OPTION -->
+                <div class="bible-reading-options">
+
+                    <label class="bible-only-verse-toggle">
+                        <input type="checkbox" id="bible-only-verse">
+                        <span>Show selected verse only</span>
+                    </label>
+
+                </div>
+
+
+                <p class="bible-search-help">
+                    Choose a verse to highlight it in the chapter,
+                    or turn on "Show selected verse only".
+                    Word or phrase search checks the selected book.
+                </p>
+
+
+                <!-- STATUS -->
+                <div id="bible-status"
+                     class="bible-status"
+                     role="status"
+                     aria-live="polite">
+                    Loading the Bible…
+                </div>
+
+
+                <!-- READING HEADING -->
+                <div class="bible-reading-heading">
+
+                    <div>
+                        <span class="bible-reading-label">
+                            NOW READING
+                        </span>
+
+                        <h2 id="bible-passage-title">
+                            King James Version
+                        </h2>
+                    </div>
+
+                    <span id="bible-translation-credit" class="bible-credit">
+                        King James Version
+                    </span>
+
+                </div>
+
+
+                <!-- SEARCH RESULTS -->
+                <div id="bible-search-results"
+                     class="bible-search-results"
+                     hidden>
+                </div>
+
+
+                <!-- SCRIPTURE TEXT -->
+                <article id="bible-text"
+                         class="bible-text"
+                         aria-live="polite">
+
+                    <p class="bible-loading">
+                        Preparing your reading…
+                    </p>
+
+                </article>
+
+
+                <!-- VIEW MORE / SHOW LESS -->
+                <button type="button"
+                        id="bible-view-more"
+                        class="bible-view-more"
+                        aria-expanded="false"
+                        hidden>
+                    View More ↓
+                </button>
+
+
+                <!-- PREVIOUS / NEXT CHAPTER -->
+                <div class="bible-pagination">
+
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            id="bible-prev"
+                            disabled>
+                        ← Previous chapter
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            id="bible-next"
+                            disabled>
+                        Next chapter →
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <p class="bible-page-note">
+                Scripture text is provided for personal reading.
+                Translation credits and notices are shown where applicable.
+            </p>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer class="footer bible-footer">
+
+        <div class="container">
+
+            <div class="footer-grid">
+
+                <!-- FOOTER BRAND -->
+                <div class="footer-brand">
+
+                    <div class="footer-logo">
+
+                        <div class="logo-icon">
+                            <img src="{{ url_for('static', filename='images/kotdlogo.jpg') }}"
+                                 alt="Church logo">
+                        </div>
+
+                        <span class="logo-text">
+                            THE CHURCH OF PENTECOST KWABENYA
+                            <br>
+                            OLD TOWN ENGLISH ASSEMBLY
+                        </span>
+
+                    </div>
+
+                    <p>
+                        The Church Unleashed to Transform Society Through
+                        the Gospel and the Power of the Holy Spirit.
+                    </p>
+
+
+                    <div class="social-links">
+
+                        <a href="https://www.facebook.com/YOUR_PAGE_NAME"
+                           aria-label="Facebook"
+                           class="social-link"
+                           target="_blank"
+                           rel="noopener">
+                            <i class="bi bi-facebook"></i>
+                        </a>
+
+                        <a href="https://www.instagram.com/"
+                           aria-label="Instagram"
+                           class="social-link"
+                           target="_blank"
+                           rel="noopener">
+                            <i class="bi bi-instagram"></i>
+                        </a>
+
+                        <a href="https://www.youtube.com/watch?v=SmmT_UaBmaw"
+                           aria-label="YouTube"
+                           class="social-link"
+                           target="_blank"
+                           rel="noopener">
+                            <i class="bi bi-youtube"></i>
+                        </a>
+
+                        <a href="https://wa.me/233248910678"
+                           aria-label="WhatsApp"
+                           class="social-link"
+                           target="_blank"
+                           rel="noopener">
+                            <i class="bi bi-whatsapp"></i>
+                        </a>
+
+                        <a href="https://www.tiktok.com/@cop_kwabenya_ot_english"
+                           aria-label="TikTok"
+                           class="social-link"
+                           target="_blank"
+                           rel="noopener">
+                            <i class="bi bi-tiktok"></i>
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+                <!-- QUICK LINKS -->
+                <div class="footer-links">
+
+                    <h4>Quick Links</h4>
+
+                    <ul>
+                        <li><a href="{{ url_for('main.index') }}">Home</a></li>
+                        <li><a href="{{ url_for('main.about') }}">About Us</a></li>
+                        <li><a href="{{ url_for('main.bible') }}">Read the Bible</a></li>
+                        <li><a href="{{ url_for('announcements.announcements') }}">Announcements</a></li>
+                        <li><a href="{{ url_for('gallery.gallery') }}">Gallery</a></li>
+                    </ul>
+
+                </div>
+
+
+                <!-- GET INVOLVED -->
+                <div class="footer-links">
+
+                    <h4>Get Involved</h4>
+
+                    <ul>
+                        <li><a href="{{ url_for('main.index') }}#givingsection">Give</a></li>
+                        <li><a href="#">Volunteer</a></li>
+
+                        <li>
+                            <a href="https://form.svhrt.com/6af7f9cfa9ba5f7a4379ccdb"
+                               target="_blank"
+                               rel="noopener">
+                                Prayer Request
+                            </a>
+                        </li>
+
+                        <li><a href="#">Baptism</a></li>
+                        <li><a href="#">Salvation</a></li>
+                    </ul>
+
+                </div>
+
+
+                <!-- CONTACT -->
+                <div class="footer-contact">
+
+                    <h4>Contact Us</h4>
+
+                    <p>
+                        📍 Opposite Papa's Pizza
+                        <br>
+                        Kwabenya, Accra
+                    </p>
+
+                    <p>
+                        📞 (055)-987-4842
+                        <br>
+                        📞 (055)-335-1439
+                        <br>
+                        📞 (055)-073-8842
+                        <br>
+                        📞 (054)-153-9243
+                    </p>
+
+                    <p>
+                        ✉️ info@thecopkwabenyaenglish.org
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- FOOTER BOTTOM -->
+            <div class="footer-bottom">
+
+                <p>
+                    &copy; {{ current_year }}
+                    The Church Of Pentecost Kwabenya Old Town English Assembly.
+                    All rights reserved. Developed by TQM-Codes Development.
+                </p>
+
+                <div class="footer-legal">
+
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                    <a href="{{ url_for('auth.login') }}">Staff Login</a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/bible.js') }}" defer></script>
+{% endblock %}

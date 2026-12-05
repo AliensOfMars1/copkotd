@@ -1,0 +1,667 @@
+
+/* =========================================================
+   CHURCH BIBLE PAGE
+   Font: Inter
+   Theme: Charcoal, Navy Blue and Gold
+========================================================= */
+
+.bible-page {
+    font-family: 'Inter', sans-serif;
+    background: #f7f7f5;
+    color: #242424;
+}
+
+.bible-brand {
+    text-decoration: none;
+}
+
+
+/* =========================================================
+   BIBLE HERO SECTION
+========================================================= */
+
+.bible-hero {
+    position: relative;
+    min-height: 450px;
+    padding: 132px 24px 68px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-image:
+        linear-gradient(
+            rgba(8, 20, 45, 0.68),
+            rgba(8, 20, 45, 0.72)
+        ),
+        url("../images/biblebanner.png");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    color: #ffffff;
+    text-align: center;
+    overflow: hidden;
+}
+
+.bible-hero-inner {
+    position: relative;
+    z-index: 2;
+
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 80px 15px;
+}
+
+.bible-eyebrow,
+.bible-reading-label {
+    color: #f5c76a;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+}
+
+.bible-eyebrow {
+    display: inline-block;
+    margin-bottom: 5px;
+    font-size: 13px;
+    letter-spacing: 4px;
+}
+
+.bible-hero h1 {
+    margin: 1px 0 1px;
+
+    color: #ffffff;
+    font-size: clamp(40px, 6vw, 68px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+}
+
+.bible-hero p {
+    margin: 0;
+
+    color: #f1f1f1;
+    font-size: clamp(16px, 2vw, 21px);
+    line-height: 1.7;
+}
+
+
+/* =========================================================
+   BIBLE READER WRAPPER
+========================================================= */
+
+.bible-reader-wrap {
+    position: relative;
+
+    max-width: 1120px;
+    margin: -28px auto 72px;
+    padding: 0 20px;
+}
+
+.bible-reader-card {
+    padding: clamp(18px, 3vw, 34px);
+
+    background: #ffffff;
+    border: 1px solid #0000000f;
+    border-radius: 18px;
+
+    box-shadow: 0 18px 55px #14141417;
+}
+
+
+/* =========================================================
+   READER TOOLBAR
+========================================================= */
+
+.bible-toolbar {
+    display: grid;
+
+    grid-template-columns: 1.25fr 1.2fr 0.65fr auto;
+
+    gap: 16px;
+    align-items: end;
+}
+
+.bible-select-group label,
+.bible-font-controls > span {
+    display: block;
+
+    margin: 0 0 7px;
+
+    color: #666666;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.bible-select-group .form-select,
+.bible-search .form-control {
+    min-height: 46px;
+
+    border: 1px solid #e5e2dc;
+    border-radius: 9px;
+
+    font-size: 0.9rem;
+}
+
+.bible-select-group .form-select:focus,
+.bible-search .form-control:focus {
+    border-color: #c4a35a;
+    box-shadow: 0 0 0 0.2rem #c4a35a26;
+}
+
+
+/* =========================================================
+   FONT SIZE CONTROLS
+========================================================= */
+
+.bible-font-controls > div {
+    display: flex;
+    gap: 6px;
+}
+
+.bible-font-controls button {
+    min-width: 43px;
+    height: 44px;
+
+    border: 1px solid #e5e2dc;
+    border-radius: 8px;
+
+    background: #faf9f6;
+    color: #38342b;
+
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.bible-font-controls button:hover {
+    border-color: #c4a35a;
+    background: #fdf6e7;
+}
+
+
+/* =========================================================
+   BIBLE SEARCH
+========================================================= */
+
+.bible-search {
+    display: flex;
+    gap: 10px;
+
+    margin-top: 22px;
+}
+
+.bible-search .form-control {
+    flex: 1;
+}
+
+.bible-search .btn {
+    min-width: 112px;
+
+    border: 1px solid #c4a35a;
+    border-radius: 9px;
+
+    background: #c4a35a;
+    color: #171717;
+
+    font-weight: 700;
+    transition: 0.2s ease;
+}
+
+.bible-search .btn:hover {
+    background: #b28f43;
+    border-color: #b28f43;
+}
+
+
+/* =========================================================
+   BIBLE READING OPTIONS
+========================================================= */
+
+.bible-reading-options {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    margin-top: 15px;
+}
+
+.bible-only-verse-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    color: #666666;
+    font-size: 0.82rem;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.bible-only-verse-toggle input {
+    width: 16px;
+    height: 16px;
+
+    accent-color: #b28f43;
+    cursor: pointer;
+}
+
+.bible-search-help {
+    margin: 8px 0 0;
+
+    color: #888888;
+    font-size: 0.78rem;
+}
+
+
+/* =========================================================
+   BIBLE STATUS MESSAGES
+========================================================= */
+
+.bible-status {
+    margin: 20px 0 0;
+    padding: 10px 13px;
+
+    border-radius: 8px;
+
+    background: #fbf6e9;
+    color: #685321;
+
+    font-size: 0.84rem;
+}
+
+.bible-status:empty {
+    display: none;
+}
+
+.bible-status.is-error {
+    background: #f8d7da;
+    color: #842029;
+}
+
+
+/* =========================================================
+   READING HEADING
+========================================================= */
+
+.bible-reading-heading {
+    display: flex;
+
+    justify-content: space-between;
+    align-items: end;
+    gap: 18px;
+
+    padding: 28px 0 17px;
+
+    border-bottom: 1px solid #eeeae2;
+}
+
+.bible-reading-heading h2 {
+    margin: 5px 0 0;
+
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+
+.bible-credit {
+    max-width: 42%;
+
+    color: #888888;
+    text-align: right;
+    font-size: 0.72rem;
+}
+
+
+/* =========================================================
+   BIBLE SCRIPTURE TEXT
+========================================================= */
+
+.bible-text {
+    --verse-size: 1.13rem;
+
+    padding: 22px 0 12px;
+
+    color: #302e2a;
+
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: var(--verse-size);
+    line-height: 1.95;
+}
+
+.bible-text p {
+    margin: 0 0 13px;
+}
+
+.bible-text .bible-verse {
+    transition: background 0.2s ease;
+}
+
+.bible-text .verse-number {
+    display: inline-block;
+
+    margin: 0 7px 0 0;
+
+    color: #a17c31;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 0.67em;
+    font-weight: 800;
+
+    vertical-align: super;
+}
+
+.bible-text .verse-highlight {
+    padding: 2px 3px;
+
+    border-radius: 4px;
+
+    background: #fff0c8;
+    box-shadow: 0 0 0 2px #fff0c8;
+}
+
+.bible-text .bible-loading {
+    color: #888888;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 0.95rem;
+}
+
+
+/* =========================================================
+   COLLAPSIBLE BIBLE READING
+========================================================= */
+
+.bible-view-more {
+    display: block;
+    width: 100%;
+
+    margin: 8px 0 22px;
+    padding: 13px 18px;
+
+    border: 1px solid #e8dfcb;
+    border-radius: 10px;
+
+    background: #fbf7ed;
+    color: #8a6828;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        background 0.25s ease,
+        border-color 0.25s ease,
+        color 0.25s ease,
+        transform 0.25s ease;
+}
+
+.bible-view-more:hover {
+    background: #f5ebd5;
+    border-color: #c4a35a;
+    color: #604719;
+
+    transform: translateY(-1px);
+}
+
+.bible-view-more:focus-visible {
+    outline: 3px solid #c4a35a;
+    outline-offset: 3px;
+}
+
+.bible-view-more[hidden] {
+    display: none;
+}
+
+
+/* =========================================================
+   SEARCH RESULTS
+========================================================= */
+
+.bible-search-results {
+    margin-top: 18px;
+    padding: 15px;
+
+    border: 1px solid #eee5d3;
+    border-radius: 10px;
+
+    background: #fffcf5;
+}
+
+.bible-search-results h3 {
+    margin: 0 0 10px;
+
+    font-size: 0.95rem;
+    font-weight: 800;
+}
+
+.bible-search-results button {
+    display: block;
+    width: 100%;
+
+    padding: 8px 0;
+
+    border: 0;
+    border-top: 1px solid #eee5d3;
+
+    background: transparent;
+    color: #5b4822;
+
+    text-align: left;
+    font-size: 0.88rem;
+
+    cursor: pointer;
+}
+
+.bible-search-results button:hover {
+    color: #a17c31;
+    background: #fbf6e9;
+}
+
+
+/* =========================================================
+   PREVIOUS / NEXT CHAPTER NAVIGATION
+========================================================= */
+
+.bible-pagination {
+    display: flex;
+
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    margin-top: 10px;
+    padding-top: 18px;
+
+    border-top: 1px solid #eeeae2;
+}
+
+.bible-pagination .btn {
+    min-height: 46px;
+
+    border-radius: 8px;
+
+    font-size: 0.85rem;
+    font-weight: 600;
+
+    transition: all 0.2s ease;
+}
+
+.bible-pagination .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+
+/* =========================================================
+   PAGE NOTE
+========================================================= */
+
+.bible-page-note {
+    margin: 15px 4px 0;
+
+    color: #888888;
+    text-align: center;
+    font-size: 0.75rem;
+}
+
+
+/* =========================================================
+   BIBLE FOOTER
+========================================================= */
+
+.bible-footer {
+    padding-top: 45px;
+}
+
+.bible-footer a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.bible-footer a:hover {
+    color: #c4a35a;
+}
+
+.bible-footer-bottom {
+    margin-top: 25px;
+    padding-top: 17px;
+
+    border-top: 1px solid #ffffff1f;
+
+    color: #ffffff99;
+    font-size: 0.75rem;
+}
+
+
+/* =========================================================
+   TABLET RESPONSIVENESS
+========================================================= */
+
+@media (max-width: 850px) {
+
+    .bible-toolbar {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .bible-font-controls {
+        grid-column: 1 / -1;
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+}
+
+
+/* =========================================================
+   MOBILE RESPONSIVENESS
+========================================================= */
+
+@media (max-width: 575px) {
+
+    .bible-hero {
+        min-height: 350px;
+        padding: 112px 20px 58px;
+
+        background-position: center;
+    }
+
+    .bible-hero-inner {
+        padding: 65px 20px;
+    }
+
+    .bible-eyebrow {
+        font-size: 11px;
+        letter-spacing: 3px;
+    }
+
+    .bible-reader-wrap {
+        margin-bottom: 48px;
+        padding: 0 12px;
+    }
+
+    .bible-reader-card {
+        padding: 17px 14px;
+        border-radius: 14px;
+    }
+
+    .bible-toolbar {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .bible-select-group:first-child {
+        grid-column: 1 / -1;
+    }
+
+    .bible-select-group .form-select {
+        font-size: 0.82rem;
+    }
+
+    .bible-search {
+        flex-direction: column;
+    }
+
+    .bible-search .btn {
+        min-height: 44px;
+    }
+
+    .bible-reading-options {
+        justify-content: flex-start;
+    }
+
+    .bible-reading-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .bible-credit {
+        max-width: 100%;
+        text-align: left;
+    }
+
+    .bible-text {
+        --verse-size: 1.06rem;
+        line-height: 1.88;
+    }
+
+    .bible-view-more {
+        min-height: 45px;
+        margin-bottom: 17px;
+    }
+
+    .bible-pagination {
+        gap: 9px;
+    }
+
+    .bible-pagination .btn {
+        flex: 1;
+
+        min-height: 46px;
+        padding: 9px 7px;
+
+        font-size: 0.75rem;
+    }
+
+}
+
+
+/* =========================================================
+   SMALL SCREEN HERO ADJUSTMENT
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .bible-hero {
+        background-position: center;
+    }
+
+}

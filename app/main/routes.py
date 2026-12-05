@@ -70,4 +70,9 @@ def index():
 @main_bp.route("/about")
 def about():
     return render_template("public/about.html")
+
+@main_bp.route("/bible")
+def bible():
+    # Public page: intentionally no @login_required decorator.
+    return render_template("public/bible.html", current_year=datetime.utcnow().year)
     

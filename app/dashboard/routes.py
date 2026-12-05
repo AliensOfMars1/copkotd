@@ -183,13 +183,62 @@ def compliance_officer():
     )
 
 
-# ── Data Officer (placeholder) ─────────────────────────────
+
+# ── Data Officer ───────────────────────────────────────────
 @dashboard_bp.route("/data-officer")
 @login_required
 @role_required(Role.DATA_OFFICER, Role.SUPER_ADMIN)
 def data_officer():
+    from app.models.member import Member
+    from app.models.ministry_report import MinistryReport
+
+    # Fetch all active members for calculations
+    members = Member.query.filter_by(membership_status="active").all()
+
+    # ── 1. Demographics ──
+    total_members = len(members)
+    
+    # Age Brackets (Matches EOY Stats)
+    children = sum(1 for m in members if m.age_group == 'child')
+    teenagers = sum(1 for m in members if m.age_group == 'teenager')
+    young_adults = sum(1 for m in members if m.age_group == 'young_adult')
+    adults = sum(1 for m in members if m.age_group == 'other_adult')
+    unknown_age = sum(1 for m in members if m.age_group == 'unknown')
+
+    # Gender
+    males = sum(1 for m in members if m.gender == 'Male')
+    females = sum(1 for m in members if m.gender == 'Female')
+    unknown_gender = total_members - (males + females)
+
+    # ── 2. Ministry Reporting Summary (YTD) ──
+    # Get all approved reports for the current year
+    current_year = str(datetime.utcnow().year)
+    approved_reports = MinistryReport.query.filter(
+        MinistryReport.status == 'approved',
+        MinistryReport.reporting_month.startswith(current_year)
+    ).all()
+
+    total_souls = sum(r.souls_won for r in approved_reports)
+    total_baptized = sum(r.water_baptized for r in approved_reports)
+
+    stats = {
+        "total_members": total_members,
+        "children": children,
+        "teenagers": teenagers,
+        "young_adults": young_adults,
+        "adults": adults,
+        "unknown_age": unknown_age,
+        "males": males,
+        "females": females,
+        "unknown_gender": unknown_gender,
+        "total_souls": total_souls,
+        "total_baptized": total_baptized,
+        "approved_reports_count": len(approved_reports),
+    }
+
     return render_template(
         "dashboard/data_officer.html",
+        stats=stats,
         now=datetime.utcnow(),
     )
 

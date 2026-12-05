@@ -96,5 +96,13 @@ class Member(db.Model):
             return "young_adult"
         return "other_adult"
 
+    # ── Attendance ──────────────────────────────────────────
+    attendance_records = db.relationship(
+        "AttendanceRecord", 
+        backref="member", 
+        lazy="dynamic", 
+        cascade="all, delete-orphan"
+    )
+    
     def __repr__(self):
         return f"<Member {self.full_name}>"

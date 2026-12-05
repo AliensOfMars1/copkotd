@@ -5,27 +5,157 @@
 <div class="dash-header mb-4">
   <div class="dash-greeting">
     <h1 class="dash-title">Good {{ 'morning' if now.hour < 12 else ('afternoon' if now.hour < 17 else 'evening') }}, {{ current_user.first_name }}</h1>
-    <p class="dash-subtitle">{{ now.strftime('%A, %B %d, %Y') }} · Assembly analytics & insights.</p>
+    <p class="dash-subtitle">{{ now.strftime('%A, %B %d, %Y') }} · Assembly Demographics & Analytics.</p>
   </div>
 </div>
 
-<div class="card shadow-sm border-0 mb-4">
-  <div class="card-body text-center py-5">
-    <div class="mb-3" style="font-size: 3rem;">📊</div>
-    <h3 class="mb-2">Analytics Module Coming Soon</h3>
-    <p class="text-muted mb-0" style="max-width: 500px; margin: 0 auto;">
-      This dashboard will display attendance trends, membership growth, and participation analytics. it's currently under development by the tech team.<strong>Check Back Soon for Updates</strong> 
-    </p>
+<!-- Top Stat Cards -->
+<div class="row g-3 mb-4 stat-grid">
+  <div class="col-6 col-lg-3">
+    <div class="stat-card stat-card-primary">
+      <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+      <div class="stat-body">
+        <div class="stat-label">Total Active Members</div>
+        <div class="stat-value">{{ stats.total_members }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card stat-card-success">
+      <div class="stat-icon"><i class="bi bi-heart-fill"></i></div>
+      <div class="stat-body">
+        <div class="stat-label">Souls Won (YTD)</div>
+        <div class="stat-value">{{ stats.total_souls }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card stat-card-info">
+      <div class="stat-icon"><i class="bi bi-droplet-fill"></i></div>
+      <div class="stat-body">
+        <div class="stat-label">Water Baptized (YTD)</div>
+        <div class="stat-value">{{ stats.total_baptized }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-card stat-card-warning">
+      <div class="stat-icon"><i class="bi bi-file-earmark-check-fill"></i></div>
+      <div class="stat-body">
+        <div class="stat-label">Approved Reports (YTD)</div>
+        <div class="stat-value">{{ stats.approved_reports_count }}</div>
+      </div>
+    </div>
   </div>
 </div>
 
-<div class="card shadow-sm border-0">
-  <div class="card-header bg-white"><strong>What to expect</strong></div>
-  <ul class="list-group list-group-flush">
-    <li class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i> Attendance trend charts</li>
-    <li class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i> Membership growth analysis</li>
-    <li class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i> Ministry participation metrics</li>
-    <li class="list-group-item"><i class="bi bi-check-circle text-success me-2"></i> Assembly performance dashboard</li>
-  </ul>
+<div class="row g-4">
+  <!-- Age Demographics -->
+  <div class="col-lg-6">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-header bg-white">
+        <strong><i class="bi bi-bar-chart-fill text-primary me-2"></i> Age Demographics (Active Members)</strong>
+      </div>
+      <div class="card-body">
+        
+        <div class="mb-4">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="fw-semibold">Children (Below 13yrs)</span>
+            <span>{{ stats.children }}</span>
+          </div>
+          <div class="progress" style="height: 8px;">
+            <div class="progress-bar bg-info" role="progressbar" style="width: {{ (stats.children / stats.total_members * 100) if stats.total_members else 0 }}%"></div>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="fw-semibold">Teenagers (13 - 19yrs)</span>
+            <span>{{ stats.teenagers }}</span>
+          </div>
+          <div class="progress" style="height: 8px;">
+            <div class="progress-bar bg-success" role="progressbar" style="width: {{ (stats.teenagers / stats.total_members * 100) if stats.total_members else 0 }}%"></div>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="fw-semibold">Young Adults (20 - 35yrs)</span>
+            <span>{{ stats.young_adults }}</span>
+          </div>
+          <div class="progress" style="height: 8px;">
+            <div class="progress-bar bg-primary" role="progressbar" style="width: {{ (stats.young_adults / stats.total_members * 100) if stats.total_members else 0 }}%"></div>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="fw-semibold">Other Adults (Above 35yrs)</span>
+            <span>{{ stats.adults }}</span>
+          </div>
+          <div class="progress" style="height: 8px;">
+            <div class="progress-bar bg-warning" role="progressbar" style="width: {{ (stats.adults / stats.total_members * 100) if stats.total_members else 0 }}%"></div>
+          </div>
+        </div>
+
+        {% if stats.unknown_age > 0 %}
+        <div class="mb-0">
+          <div class="d-flex justify-content-between mb-1 text-muted">
+            <span class="fw-semibold">Unknown Age</span>
+            <span>{{ stats.unknown_age }}</span>
+          </div>
+          <div class="progress" style="height: 8px;">
+            <div class="progress-bar bg-secondary" role="progressbar" style="width: {{ (stats.unknown_age / stats.total_members * 100) if stats.total_members else 0 }}%"></div>
+          </div>
+        </div>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Gender Demographics -->
+  <div class="col-lg-6">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-header bg-white">
+        <strong><i class="bi bi-gender-ambiguous text-danger me-2"></i> Gender Breakdown</strong>
+      </div>
+      <div class="card-body">
+        
+        <div class="mb-4">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="fw-semibold">Male</span>
+            <span>{{ stats.males }}</span>
+          </div>
+          <div class="progress" style="height: 12px;">
+            <div class="progress-bar bg-blue" role="progressbar" style="width: {{ (stats.males / stats.total_members * 100) if stats.total_members else 0 }}%; background-color: #3b82f6 !important;"></div>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="fw-semibold">Female</span>
+            <span>{{ stats.females }}</span>
+          </div>
+          <div class="progress" style="height: 12px;">
+            <div class="progress-bar bg-pink" role="progressbar" style="width: {{ (stats.females / stats.total_members * 100) if stats.total_members else 0 }}%; background-color: #ec4899 !important;"></div>
+          </div>
+        </div>
+
+        {% if stats.unknown_gender > 0 %}
+        <div class="mb-0">
+          <div class="d-flex justify-content-between mb-1 text-muted">
+            <span class="fw-semibold">Unspecified</span>
+            <span>{{ stats.unknown_gender }}</span>
+          </div>
+          <div class="progress" style="height: 12px;">
+            <div class="progress-bar bg-secondary" role="progressbar" style="width: {{ (stats.unknown_gender / stats.total_members * 100) if stats.total_members else 0 }}%"></div>
+          </div>
+        </div>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %}

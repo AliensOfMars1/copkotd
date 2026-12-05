@@ -5,6 +5,33 @@
     const API = 'https://bible.helloao.org/api';
 
     // =====================================================
+    // THE 66 BOOKS USED BY THE CHURCH
+    // GENESIS TO REVELATION
+    // =====================================================
+
+    const CANONICAL_BOOK_ORDER = [
+        'GEN', 'EXO', 'LEV', 'NUM', 'DEU',
+        'JOS', 'JDG', 'RUT',
+        '1SA', '2SA', '1KI', '2KI',
+        '1CH', '2CH', 'EZR', 'NEH', 'EST',
+        'JOB', 'PSA', 'PRO', 'ECC', 'SNG',
+        'ISA', 'JER', 'LAM', 'EZK', 'DAN',
+        'HOS', 'JOL', 'AMO', 'OBA', 'JON',
+        'MIC', 'NAM', 'HAB', 'ZEP', 'HAG',
+        'ZEC', 'MAL',
+
+        'MAT', 'MRK', 'LUK', 'JHN', 'ACT',
+        'ROM', '1CO', '2CO', 'GAL', 'EPH',
+        'PHP', 'COL', '1TH', '2TH', '1TI',
+        '2TI', 'TIT', 'PHM', 'HEB', 'JAS',
+        '1PE', '2PE', '1JN', '2JN', '3JN',
+        'JUD', 'REV'
+    ];
+
+    const CANONICAL_BOOKS = new Set(CANONICAL_BOOK_ORDER);
+
+
+    // =====================================================
     // STATE
     // =====================================================
 
@@ -18,8 +45,6 @@
         chapterData: null,
         selectedVerse: null,
         onlyVerse: false,
-
-        // COLLAPSIBLE READING SETTINGS
         expanded: false,
         visibleVerses: 7
     };
@@ -49,16 +74,25 @@
     const prevButton = $('bible-prev');
     const nextButton = $('bible-next');
 
+    const searchForm = $('bible-search-form');
+    const searchInput = $('bible-search-input');
+
+    const fontDecrease = $('font-decrease');
+    const fontIncrease = $('font-increase');
+
 
     // =====================================================
     // STATUS MESSAGE
     // =====================================================
 
     const say = (message, error = false) => {
+
         if (!status) return;
 
         status.textContent = message || '';
+
         status.classList.toggle('is-error', error);
+
     };
 
 
@@ -71,12 +105,15 @@
         const response = await fetch(url);
 
         if (!response.ok) {
+
             throw new Error(
                 `Scripture service returned ${response.status}`
             );
+
         }
 
         return response.json();
+
     }
 
 
@@ -85,6 +122,7 @@
     // =====================================================
 
     const bookName = b =>
+
         b.name ||
         b.commonName ||
         b.longName ||
@@ -92,24 +130,41 @@
         b.id;
 
 
+    const bookId = b =>
+
+        String(
+            b.id ||
+            b.abbreviation ||
+            ''
+        ).trim().toUpperCase();
+
+
     const count = b => {
 
         if (Array.isArray(b.chapters)) {
+
             return b.chapters.length;
+
         }
 
         return Number(
+
             b.numberOfChapters ||
             b.chapterCount ||
             b.chaptersCount ||
             0
+
         );
+
     };
 
 
     const norm = value =>
+
         String(value || '')
+
             .toLowerCase()
+
             .replace(/[^a-z0-9]/g, '');
 
 
@@ -128,17 +183,21 @@
             const option = document.createElement('option');
 
             option.value = item.value;
+
             option.textContent = item.label;
 
             if (
                 String(item.value) === String(selected)
             ) {
+
                 option.selected = true;
+
             }
 
             node.appendChild(option);
 
         });
+
     }
 
 
@@ -149,33 +208,48 @@
     function flatten(value) {
 
         if (
+
             typeof value === 'string' ||
             typeof value === 'number'
+
         ) {
+
             return String(value);
+
         }
 
         if (Array.isArray(value)) {
+
             return value.map(flatten).join('');
+
         }
 
         if (!value || typeof value !== 'object') {
+
             return '';
+
         }
 
         if (typeof value.text === 'string') {
+
             return value.text;
+
         }
 
         if (typeof value.value === 'string') {
+
             return value.value;
+
         }
 
         if (Array.isArray(value.content)) {
+
             return value.content.map(flatten).join('');
+
         }
 
         return '';
+
     }
 
 
@@ -212,10 +286,12 @@
                 }))
 
                 .filter(item => item.t.trim());
+
         }
 
 
         const list =
+
             data.verses ||
             data.chapter?.verses ||
             [];
@@ -262,6 +338,7 @@
             ...list.map(item => ({
 
                 value: item.n,
+
                 label: `Verse ${item.n}`
 
             }))
@@ -270,13 +347,18 @@
 
 
         options(
+
             verse,
+
             items,
+
             state.selectedVerse ?? ''
+
         );
 
 
         verse.disabled = list.length === 0;
+
     }
 
 
@@ -284,16 +366,25 @@
     // UPDATE VIEW MORE BUTTON
     // =====================================================
 
-    function updateViewMore(shouldCollapse, totalVerses, visibleCount) {
+    function updateViewMore(
+        shouldCollapse,
+        totalVerses,
+        visibleCount
+    ) {
 
         if (!viewMoreButton) return;
 
         if (!shouldCollapse) {
 
             viewMoreButton.hidden = true;
-            viewMoreButton.setAttribute('aria-expanded', 'false');
+
+            viewMoreButton.setAttribute(
+                'aria-expanded',
+                'false'
+            );
 
             return;
+
         }
 
 
@@ -311,7 +402,8 @@
 
         } else {
 
-            const remaining = totalVerses - visibleCount;
+            const remaining =
+                totalVerses - visibleCount;
 
             viewMoreButton.textContent =
                 `View More ↓ (${remaining} more verses)`;
@@ -345,6 +437,7 @@
             }
 
             return;
+
         }
 
 
@@ -354,13 +447,17 @@
 
 
         if (
+
             state.onlyVerse &&
             state.selectedVerse !== null
+
         ) {
 
             displayedVerses = list.filter(
+
                 item =>
                     item.n === Number(state.selectedVerse)
+
             );
 
         }
@@ -376,12 +473,14 @@
             }
 
             return;
+
         }
 
 
         // DETERMINE IF THE CHAPTER NEEDS COLLAPSING
 
         const shouldCollapse =
+
             !state.onlyVerse &&
             displayedVerses.length > state.visibleVerses;
 
@@ -415,8 +514,10 @@
             // HIGHLIGHT SELECTED VERSE
 
             if (
+
                 state.selectedVerse !== null &&
                 item.n === Number(state.selectedVerse)
+
             ) {
 
                 span.classList.add('verse-highlight');
@@ -429,6 +530,7 @@
             const number = document.createElement('sup');
 
             number.className = 'verse-number';
+
             number.textContent = item.n;
 
 
@@ -454,9 +556,13 @@
         // UPDATE VIEW MORE BUTTON
 
         updateViewMore(
+
             shouldCollapse,
+
             displayedVerses.length,
+
             visibleList.length
+
         );
 
 
@@ -470,8 +576,11 @@
             if (highlighted) {
 
                 highlighted.scrollIntoView({
+
                     behavior: 'smooth',
+
                     block: 'center'
+
                 });
 
             }
@@ -482,26 +591,33 @@
 
 
     // =====================================================
-    // LOAD ALL BOOKS
+    // LOAD ONLY THE 66 CANONICAL BIBLE BOOKS
     // =====================================================
 
     async function loadBooks() {
 
-        say('Loading available Bible books…');
+        say('Loading Bible books…');
 
 
         const data = await json(
+
             `${API}/${state.version}/books.json`
+
         );
 
 
-        state.books = data.books || data;
+        const apiBooks = Array.isArray(data.books)
+
+            ? data.books
+
+            : Array.isArray(data)
+
+                ? data
+
+                : [];
 
 
-        if (
-            !Array.isArray(state.books) ||
-            !state.books.length
-        ) {
+        if (!apiBooks.length) {
 
             throw new Error(
                 'No books returned for this translation'
@@ -510,6 +626,54 @@
         }
 
 
+        // FILTER OUT ALL BOOKS OUTSIDE GENESIS TO REVELATION
+
+        state.books = apiBooks.filter(item => {
+
+            const id = bookId(item);
+
+            return (
+
+                CANONICAL_BOOKS.has(id) &&
+                item.isApocryphal !== true
+
+            );
+
+        });
+
+
+        // ARRANGE BOOKS IN THE CORRECT BIBLICAL ORDER
+
+        state.books.sort((a, b) => {
+
+            const idA = bookId(a);
+
+            const idB = bookId(b);
+
+            return (
+
+                CANONICAL_BOOK_ORDER.indexOf(idA) -
+
+                CANONICAL_BOOK_ORDER.indexOf(idB)
+
+            );
+
+        });
+
+
+        if (!state.books.length) {
+
+            throw new Error(
+
+                'No recognised books from Genesis to Revelation were found for this translation.'
+
+            );
+
+        }
+
+
+        // POPULATE BOOK SELECTOR
+
         options(
 
             book,
@@ -517,11 +681,12 @@
             state.books.map((item, index) => ({
 
                 value: index,
+
                 label: bookName(item)
 
             })),
 
-            state.bookIndex
+            0
 
         );
 
@@ -529,7 +694,11 @@
         book.disabled = false;
 
 
-        await selectBook(state.bookIndex, 1);
+        // START WITH GENESIS
+
+        state.bookIndex = 0;
+
+        await selectBook(0, 1);
 
     }
 
@@ -539,9 +708,13 @@
     // =====================================================
 
     async function selectBook(
+
         index,
+
         chapterNumber = 1,
+
         selectedVerse = null
+
     ) {
 
         state.bookIndex = Number(index);
@@ -571,6 +744,7 @@
                 (_, index) => ({
 
                     value: index + 1,
+
                     label: `Chapter ${index + 1}`
 
                 })
@@ -585,9 +759,17 @@
         chapter.disabled = false;
 
 
+        if (book) {
+            book.value = String(state.bookIndex);
+        }
+
+
         await loadChapter(
+
             chapterNumber,
+
             selectedVerse
+
         );
 
     }
@@ -598,8 +780,11 @@
     // =====================================================
 
     async function loadChapter(
+
         chapterNumber,
+
         highlight = null
+
     ) {
 
         const selectedBook =
@@ -617,7 +802,7 @@
 
 
         // START EACH CHAPTER IN COMPACT MODE.
-        // Reference searches with a verse open the chapter.
+        // REFERENCE SEARCHES WITH A VERSE OPEN THE CHAPTER.
 
         state.expanded = highlight !== null;
 
@@ -641,8 +826,13 @@
         }
 
 
-        results.hidden = true;
-        results.replaceChildren();
+        if (results) {
+
+            results.hidden = true;
+
+            results.replaceChildren();
+
+        }
 
 
         if (verse) {
@@ -669,14 +859,15 @@
 
         try {
 
-            const bookId =
+            const selectedId =
+
                 selectedBook.id ||
                 selectedBook.abbreviation;
 
 
             const data = await json(
 
-                `${API}/${state.version}/${bookId}/${state.chapter}.json`
+                `${API}/${state.version}/${selectedId}/${state.chapter}.json`
 
             );
 
@@ -694,8 +885,10 @@
                 state.selectedVerse !== null &&
 
                 !list.some(
+
                     item =>
                         item.n === Number(state.selectedVerse)
+
                 )
 
             ) {
@@ -728,6 +921,7 @@
             // UPDATE HEADING
 
             title.textContent =
+
                 `${bookName(selectedBook)} ${state.chapter}`;
 
 
@@ -778,6 +972,8 @@
 
 
         } catch (error) {
+
+            console.error('Bible chapter loading error:', error);
 
             say(
 
@@ -863,6 +1059,8 @@
 
         } catch (error) {
 
+            console.error('Bible book loading error:', error);
+
             say(
 
                 `${error.message}. This translation may not be available right now.`,
@@ -878,7 +1076,7 @@
 
     // =====================================================
     // PARSE BIBLE REFERENCE
-    // Examples:
+    // EXAMPLES:
     // John 3:16
     // Genesis 1
     // 1 Corinthians 13:4
@@ -945,7 +1143,9 @@
             chapter: Number(match[2]),
 
             verse: match[3]
+
                 ? Number(match[3])
+
                 : null
 
         };
@@ -1002,14 +1202,15 @@
 
             try {
 
-                const bookId =
+                const selectedId =
+
                     selectedBook.id ||
                     selectedBook.abbreviation;
 
 
                 const data = await json(
 
-                    `${API}/${state.version}/${bookId}/${chapterNumber}.simple.json`
+                    `${API}/${state.version}/${selectedId}/${chapterNumber}.simple.json`
 
                 );
 
@@ -1039,7 +1240,15 @@
 
             } catch (error) {
 
-                // Continue searching remaining chapters.
+                // CONTINUE SEARCHING REMAINING CHAPTERS.
+
+                console.warn(
+
+                    `Could not search chapter ${chapterNumber}:`,
+
+                    error
+
+                );
 
             }
 
@@ -1087,8 +1296,11 @@
                 button.addEventListener('click', async () => {
 
                     await loadChapter(
+
                         hit.chapter,
+
                         hit.verse
+
                     );
 
                 });
@@ -1114,33 +1326,45 @@
     // TRANSLATION SELECTOR
     // =====================================================
 
-    version.addEventListener('change', event => {
+    if (version) {
 
-        changeVersion(event.target.value);
+        version.addEventListener('change', event => {
 
-    });
+            changeVersion(event.target.value);
+
+        });
+
+    }
 
 
     // =====================================================
     // BOOK SELECTOR
     // =====================================================
 
-    book.addEventListener('change', event => {
+    if (book) {
 
-        selectBook(event.target.value, 1);
+        book.addEventListener('change', event => {
 
-    });
+            selectBook(event.target.value, 1);
+
+        });
+
+    }
 
 
     // =====================================================
     // CHAPTER SELECTOR
     // =====================================================
 
-    chapter.addEventListener('change', event => {
+    if (chapter) {
 
-        loadChapter(event.target.value);
+        chapter.addEventListener('change', event => {
 
-    });
+            loadChapter(event.target.value);
+
+        });
+
+    }
 
 
     // =====================================================
@@ -1166,9 +1390,8 @@
                     : Number(selectedValue);
 
 
-            // Expand when selecting a verse so that
-            // the selected verse is visible even if it
-            // is beyond the first seven verses.
+            // EXPAND WHEN SELECTING A VERSE SO THAT
+            // THE SELECTED VERSE IS VISIBLE.
 
             state.expanded =
                 state.selectedVerse !== null;
@@ -1228,8 +1451,8 @@
             }
 
 
-            // When returning to the full chapter,
-            // expand if necessary to preserve the selected verse.
+            // WHEN RETURNING TO THE FULL CHAPTER,
+            // EXPAND IF NECESSARY TO PRESERVE THE SELECTED VERSE.
 
             state.expanded =
 
@@ -1273,7 +1496,7 @@
             }
 
 
-            // Keep the reading area in view after collapsing.
+            // KEEP THE READING AREA IN VIEW AFTER COLLAPSING.
 
             if (!state.expanded) {
 
@@ -1296,98 +1519,110 @@
     // SEARCH FORM
     // =====================================================
 
-    $('bible-search-form').addEventListener(
-        'submit',
-        async event => {
+    if (searchForm && searchInput) {
 
-            event.preventDefault();
+        searchForm.addEventListener(
 
+            'submit',
 
-            const query =
-                $('bible-search-input').value.trim();
+            async event => {
 
-
-            if (!query) return;
+                event.preventDefault();
 
 
-            const reference = parseRef(query);
+                const query =
+                    searchInput.value.trim();
 
 
-            if (reference) {
+                if (!query) return;
 
 
-                await selectBook(
-
-                    reference.index,
-
-                    reference.chapter,
-
-                    reference.verse
-
-                );
+                const reference = parseRef(query);
 
 
-            } else {
+                if (reference) {
 
+                    await selectBook(
 
-                await searchBook(query);
+                        reference.index,
+
+                        reference.chapter,
+
+                        reference.verse
+
+                    );
+
+                } else {
+
+                    await searchBook(query);
+
+                }
 
             }
 
-        }
-    );
+        );
+
+    }
 
 
     // =====================================================
     // DECREASE TEXT SIZE
     // =====================================================
 
-    $('font-decrease').addEventListener('click', () => {
+    if (fontDecrease) {
 
-        state.fontSize = Math.max(
+        fontDecrease.addEventListener('click', () => {
 
-            0.9,
+            state.fontSize = Math.max(
 
-            state.fontSize - 0.08
+                0.9,
 
-        );
+                state.fontSize - 0.08
+
+            );
 
 
-        body.style.setProperty(
+            body.style.setProperty(
 
-            '--verse-size',
+                '--verse-size',
 
-            `${state.fontSize}rem`
+                `${state.fontSize}rem`
 
-        );
+            );
 
-    });
+        });
+
+    }
 
 
     // =====================================================
     // INCREASE TEXT SIZE
     // =====================================================
 
-    $('font-increase').addEventListener('click', () => {
+    if (fontIncrease) {
 
-        state.fontSize = Math.min(
+        fontIncrease.addEventListener('click', () => {
 
-            1.65,
+            state.fontSize = Math.min(
 
-            state.fontSize + 0.08
+                1.65,
 
-        );
+                state.fontSize + 0.08
+
+            );
 
 
-        body.style.setProperty(
+            body.style.setProperty(
 
-            '--verse-size',
+                '--verse-size',
 
-            `${state.fontSize}rem`
+                `${state.fontSize}rem`
 
-        );
+            );
 
-    });
+        });
+
+    }
 
 
     // =====================================================
@@ -1401,7 +1636,6 @@
             if (state.chapter > 1) {
 
                 loadChapter(state.chapter - 1);
-
 
             } else if (state.bookIndex > 0) {
 
@@ -1446,7 +1680,6 @@
             ) {
 
                 loadChapter(state.chapter + 1);
-
 
             } else if (
 
@@ -1639,6 +1872,8 @@
 
 
         } catch (error) {
+
+            console.error('Bible initialisation error:', error);
 
             say(
 

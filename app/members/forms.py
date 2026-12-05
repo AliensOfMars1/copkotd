@@ -8,7 +8,7 @@ from flask_wtf.file import FileField, FileAllowed
 
 
 class MemberForm(FlaskForm):
-    # ── Personal ─────────────────────────────────────────────
+    # ── Personal---------------------------
     title = SelectField(
         "Title",
         choices=[("", "—"),

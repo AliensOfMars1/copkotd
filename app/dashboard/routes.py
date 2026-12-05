@@ -21,6 +21,7 @@ def super_admin():
     from app.models.member import Member
     from app.models.user import User
     from app.models.ministry import Ministry
+    from app.models.attendance import AttendanceEvent, AttendanceRecord
 
     stats = {
         "total_members": Member.query.count(),
@@ -31,6 +32,22 @@ def super_admin():
     recent = Member.query.order_by(Member.created_at.desc()).limit(5).all()
     todays_bdays = get_todays_birthdays()
     upcoming_bdays = get_upcoming_birthdays(days_ahead=7)
+    
+    # Calculate Missing Members (Last 3 Sundays)
+    missing_members = []
+    recent_sundays = AttendanceEvent.query.filter(
+        AttendanceEvent.meeting_type.like('%Sunday%')
+    ).order_by(AttendanceEvent.date.desc()).limit(3).all()
+    
+    if len(recent_sundays) == 3:
+        present_ids = set()
+        for event in recent_sundays:
+            records = AttendanceRecord.query.filter_by(event_id=event.id, status='present').all()
+            for r in records:
+                present_ids.add(r.member_id)
+        
+        active_members = Member.query.filter_by(membership_status="active").all()
+        missing_members = [m for m in active_members if m.id not in present_ids]
 
     return render_template(
         "dashboard/super_admin.html",
@@ -38,6 +55,7 @@ def super_admin():
         recent=recent,
         todays_birthdays=todays_bdays,
         upcoming_birthdays=upcoming_bdays,
+        missing_members=missing_members,
         days_until=days_until_birthday,
         now=datetime.utcnow(),
     )
@@ -51,6 +69,7 @@ def admin():
     from app.models.member import Member
     from app.models.ministry import Ministry
     from app.models.family import Family
+    from app.models.attendance import AttendanceEvent, AttendanceRecord
 
     stats = {
         "total_members": Member.query.count(),
@@ -61,11 +80,28 @@ def admin():
     recent = Member.query.order_by(Member.created_at.desc()).limit(5).all()
     upcoming_bdays = get_upcoming_birthdays(days_ahead=7)
 
+    # Calculate Missing Members (Last 3 Sundays)
+    missing_members = []
+    recent_sundays = AttendanceEvent.query.filter(
+        AttendanceEvent.meeting_type.like('%Sunday%')
+    ).order_by(AttendanceEvent.date.desc()).limit(3).all()
+    
+    if len(recent_sundays) == 3:
+        present_ids = set()
+        for event in recent_sundays:
+            records = AttendanceRecord.query.filter_by(event_id=event.id, status='present').all()
+            for r in records:
+                present_ids.add(r.member_id)
+        
+        active_members = Member.query.filter_by(membership_status="active").all()
+        missing_members = [m for m in active_members if m.id not in present_ids]
+
     return render_template(
         "dashboard/admin.html",
         stats=stats,
         recent=recent,
         upcoming_birthdays=upcoming_bdays,
+        missing_members=missing_members,
         days_until=days_until_birthday,
         now=datetime.utcnow(),
     )
@@ -183,16 +219,91 @@ def compliance_officer():
     )
 
 
-# ── Data Officer (placeholder) ─────────────────────────────
+# ── Data Officer ───────────────────────────────────────────
 @dashboard_bp.route("/data-officer")
 @login_required
 @role_required(Role.DATA_OFFICER, Role.SUPER_ADMIN)
 def data_officer():
+    from app.models.member import Member
+    from app.models.ministry_report import MinistryReport
+    from app.models.attendance import AttendanceEvent, AttendanceRecord
+
+    # Fetch all active members
+    members = Member.query.filter_by(membership_status="active").all()
+    total_members = len(members)
+    
+    # ── Demographics ──
+    children = sum(1 for m in members if m.age_group == 'child')
+    teenagers = sum(1 for m in members if m.age_group == 'teenager')
+    young_adults = sum(1 for m in members if m.age_group == 'young_adult')
+    adults = sum(1 for m in members if m.age_group == 'other_adult')
+    unknown_age = sum(1 for m in members if m.age_group == 'unknown')
+    males = sum(1 for m in members if m.gender == 'Male')
+    females = sum(1 for m in members if m.gender == 'Female')
+    unknown_gender = total_members - (males + females)
+
+    # ── Ministry Reports ──
+    now = datetime.utcnow()
+    current_year_str = str(now.year)
+    current_year_int = now.year
+    approved_reports = MinistryReport.query.filter(
+        MinistryReport.status == 'approved',
+        MinistryReport.reporting_month.startswith(current_year_str)
+    ).all()
+    total_souls = sum(r.souls_won for r in approved_reports)
+    total_baptized = sum(r.water_baptized for r in approved_reports)
+
+    # ── Attendance Stats ──
+    sunday_events = AttendanceEvent.query.filter(
+        AttendanceEvent.meeting_type.like('%Sunday%'),
+        AttendanceEvent.date >= datetime(current_year_int, 1, 1).date()
+    ).order_by(AttendanceEvent.date.desc()).all()
+    
+    midweek_events = AttendanceEvent.query.filter(
+        AttendanceEvent.meeting_type.in_(['Mid-Week Service', 'Bible Study', 'Prayer Meeting']),
+        AttendanceEvent.date >= datetime(current_year_int, 1, 1).date()
+    ).all()
+
+    def calculate_avg(events):
+        if not events: return 0
+        return round(sum(e.total_present for e in events) / len(events))
+
+    # ── MISSING PERSON ANALYTICS ──
+    # Get the last 3 Sunday services
+    recent_sundays = sunday_events[:3]
+    missing_members = []
+    
+    if len(recent_sundays) >= 3:
+        # Get a set of member IDs who were present in those last 3 Sundays
+        present_ids = set()
+        for event in recent_sundays:
+            records = AttendanceRecord.query.filter_by(event_id=event.id, status='present').all()
+            for r in records:
+                present_ids.add(r.member_id)
+        
+        # Find active members who are NOT in that present_ids set
+        for m in members:
+            if m.id not in present_ids:
+                missing_members.append(m)
+
+    stats = {
+        "total_members": total_members,
+        "children": children, "teenagers": teenagers, "young_adults": young_adults,
+        "adults": adults, "unknown_age": unknown_age,
+        "males": males, "females": females, "unknown_gender": unknown_gender,
+        "total_souls": total_souls, "total_baptized": total_baptized,
+        "approved_reports_count": len(approved_reports),
+        "sunday_count": len(sunday_events), "sunday_avg": calculate_avg(sunday_events),
+        "midweek_count": len(midweek_events), "midweek_avg": calculate_avg(midweek_events),
+        "missing_members": missing_members, # Pass to template
+    }
+
     return render_template(
         "dashboard/data_officer.html",
-        now=datetime.utcnow(),
+        stats=stats,
+        missing_members=missing_members,
+        now=now,
     )
-
 
 # ── Programs Officer (placeholder) ─────────────────────────
 @dashboard_bp.route("/programs-officer")

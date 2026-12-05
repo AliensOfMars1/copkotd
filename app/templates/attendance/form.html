@@ -1,0 +1,289 @@
+{% extends "base_dashboard.html" %}
+{% block title %}{{ 'Edit' if is_edit else 'Take' }} Attendance{% endblock %}
+
+{% block content %}
+<div class="dash-header mb-4">
+  <div class="dash-greeting">
+    <h1 class="dash-title">{{ 'Edit' if is_edit else 'Take' }} Attendance</h1>
+    <p class="dash-subtitle">Select the meeting details and tap members to mark them present.</p>
+  </div>
+  <div class="dash-header-actions">
+    <a href="{{ url_for('attendance.list_events') }}" class="btn btn-outline-secondary btn-sm">Back to History</a>
+  </div>
+</div>
+
+<form method="post" id="attendance-form">
+  {{ form.hidden_tag() }}
+  
+  <div class="row g-4">
+    <!-- Left Side: Meeting Info & Totals -->
+    <div class="col-lg-4">
+      <div class="card shadow-sm border-0 sticky-top" style="top: 100px;">
+        <div class="card-header bg-white"><strong>1. Meeting Details</strong></div>
+        <div class="card-body row g-3">
+          <div class="col-12">
+            {{ form.date.label(class="form-label") }}
+            {{ form.date(class="form-control", type="date") }}
+          </div>
+          <div class="col-12">
+            {{ form.meeting_type.label(class="form-label") }}
+            {{ form.meeting_type(class="form-select") }}
+          </div>
+          <div class="col-12">
+            {{ form.total_visitors.label(class="form-label") }}
+            {{ form.total_visitors(class="form-control") }}
+          </div>
+        </div>
+        
+        <div class="card-header bg-light border-top border-bottom d-flex justify-content-between align-items-center">
+          <strong>Live Totals</strong>
+          <button type="button" class="btn btn-sm btn-outline-danger" id="clear-draft-btn" style="display: none;" title="Clear checked boxes">
+            <i class="bi bi-eraser"></i> Clear
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-muted">Total Present:</span>
+            <span class="fs-4 fw-bold text-primary" id="total-present">0</span>
+          </div>
+          <div class="d-flex justify-content-between small text-muted mb-1">
+            <span>Males:</span> <span id="total-males">0</span>
+          </div>
+          <div class="d-flex justify-content-between small text-muted mb-1">
+            <span>Females:</span> <span id="total-females">0</span>
+          </div>
+          <div class="d-flex justify-content-between small text-muted mb-4">
+            <span>Children:</span> <span id="total-children">0</span>
+          </div>
+          
+          {{ form.submit(class="btn btn-primary w-100", value="Save Attendance", id="save-btn") }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Side: Member Search & Tap -->
+    <div class="col-lg-8">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <strong>2. Mark Members Present</strong>
+          <div class="input-group" style="max-width: 300px;">
+            <span class="input-group-text bg-light border-end-0"><i class="bi bi-search"></i></span>
+            <input type="text" id="member-search" class="form-control border-start-0 bg-light" placeholder="Search name...">
+          </div>
+        </div>
+        <div class="card-body p-0">
+          <div id="hidden-inputs"></div>
+          
+          <div class="list-group list-group-flush" id="member-list" style="max-height: 600px; overflow-y: auto;">
+            {% for m in members %}
+            <div class="list-group-item member-item p-3 d-flex align-items-center gap-3" 
+                 data-id="{{ m.id }}" 
+                 data-gender="{{ m.gender or '' }}" 
+                 data-agegroup="{{ m.age_group or '' }}"
+                 data-name="{{ m.full_name|lower }}"
+                 style="cursor: pointer; transition: background 0.2s;">
+              
+              <div class="form-check">
+                <input class="form-check-input mt-0 member-checkbox" type="checkbox" value="">
+              </div>
+              
+              {% if m.photo_url %}
+                <img src="{{ m.photo_url }}" class="rounded-circle object-fit-cover flex-shrink-0" style="width: 36px; height: 36px;">
+              {% else %}
+                {% set initials = ((m.first_name[0] if m.first_name else '') ~ (m.last_name[0] if m.last_name else ''))|upper %}
+                <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px; font-size: 0.8rem;">
+                  {{ initials }}
+                </div>
+              {% endif %}
+              
+              <div>
+                <div class="fw-semibold text-dark">{{ m.full_name }}</div>
+                <div class="text-muted small">{{ m.age_group|capitalize }} · {{ m.gender or 'Unspecified' }}</div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const items = document.querySelectorAll('.member-item');
+    const searchInput = document.getElementById('member-search');
+    const hiddenInputsContainer = document.getElementById('hidden-inputs');
+    const clearDraftBtn = document.getElementById('clear-draft-btn');
+    const saveBtn = document.getElementById('save-btn');
+    const form = document.getElementById('attendance-form');
+    
+    // Totals DOM elements
+    const elTotalPresent = document.getElementById('total-present');
+    const elTotalMales = document.getElementById('total-males');
+    const elTotalFemales = document.getElementById('total-females');
+    const elTotalChildren = document.getElementById('total-children');
+
+    let totals = { present: 0, males: 0, females: 0, children: 0 };
+    
+    // Get existing record IDs if we are editing
+    const existingIds = {{ existing_record_ids | tojson if existing_record_ids else '[]' }};
+    const isEditMode = {{ 'true' if is_edit else 'false' }};
+    
+    // The localStorage key for this specific meeting (date + type)
+    function getDraftKey() {
+        const dateVal = document.querySelector('[name="date"]').value;
+        const typeVal = document.querySelector('[name="meeting_type"]').value;
+        return `attendance_draft_${dateVal}_${typeVal.replace(/\s+/g, '_')}`;
+    }
+
+    // Initialize
+    if (isEditMode) {
+        // If editing, pre-check the existing records
+        existingIds.forEach(id => {
+            const item = document.querySelector(`.member-item[data-id="${id}"]`);
+            if (item) {
+                const checkbox = item.querySelector('.member-checkbox');
+                checkbox.checked = true;
+                markItemUI(item, true);
+                updateTotals(item.dataset, true);
+                addHiddenInput(id);
+            }
+        });
+    } else {
+        // If new, try to load draft from localStorage
+        const savedDraft = localStorage.getItem(getDraftKey());
+        if (savedDraft) {
+            const draftIds = JSON.parse(savedDraft);
+            if (draftIds.length > 0) {
+                draftIds.forEach(id => {
+                    const item = document.querySelector(`.member-item[data-id="${id}"]`);
+                    if (item) {
+                        const checkbox = item.querySelector('.member-checkbox');
+                        checkbox.checked = true;
+                        markItemUI(item, true);
+                        updateTotals(item.dataset, true);
+                        addHiddenInput(id);
+                    }
+                });
+                clearDraftBtn.style.display = 'inline-block';
+            }
+        }
+    }
+    
+    updateUI();
+
+    // Toggle functionality
+    items.forEach(item => {
+        item.addEventListener('click', function (e) {
+            const checkbox = this.querySelector('.member-checkbox');
+            if (e.target !== checkbox) {
+                checkbox.checked = !checkbox.checked;
+            }
+
+            const memberId = this.dataset.id;
+
+            if (checkbox.checked) {
+                markItemUI(this, true);
+                updateTotals(this.dataset, true);
+                addHiddenInput(memberId);
+            } else {
+                markItemUI(this, false);
+                updateTotals(this.dataset, false);
+                removeHiddenInput(memberId);
+            }
+
+            updateUI();
+            saveDraft(); // Save state to localStorage
+        });
+    });
+
+    function markItemUI(item, isPresent) {
+        if (isPresent) {
+            item.classList.add('bg-success-subtle', 'border-success');
+            item.classList.remove('bg-white');
+        } else {
+            item.classList.remove('bg-success-subtle', 'border-success');
+            item.classList.add('bg-white');
+        }
+    }
+
+    function updateTotals(data, isAdding) {
+        const gender = data.gender;
+        const ageGroup = data.agegroup;
+        const multiplier = isAdding ? 1 : -1;
+
+        totals.present += multiplier;
+        if (ageGroup === 'child') totals.children += multiplier;
+        else if (gender === 'Male') totals.males += multiplier;
+        else if (gender === 'Female') totals.females += multiplier;
+    }
+
+    function addHiddenInput(id) {
+        if (!document.getElementById(`input-member-${id}`)) {
+            const hiddenInput = document.createElement('input');
+            hiddenInput.type = 'hidden';
+            hiddenInput.name = 'present_members[]';
+            hiddenInput.value = id;
+            hiddenInput.id = `input-member-${id}`;
+            hiddenInputsContainer.appendChild(hiddenInput);
+        }
+    }
+
+    function removeHiddenInput(id) {
+        const existingInput = document.getElementById(`input-member-${id}`);
+        if (existingInput) existingInput.remove();
+    }
+
+    function updateUI() {
+        elTotalPresent.textContent = totals.present;
+        elTotalMales.textContent = totals.males;
+        elTotalFemales.textContent = totals.females;
+        elTotalChildren.textContent = totals.children;
+    }
+
+    // Save draft to localStorage
+    function saveDraft() {
+        if (isEditMode) return; // Don't save drafts for editing existing events
+        const presentInputs = hiddenInputsContainer.querySelectorAll('input');
+        const presentIds = Array.from(presentInputs).map(input => input.value);
+        
+        if (presentIds.length > 0) {
+            localStorage.setItem(getDraftKey(), JSON.stringify(presentIds));
+            clearDraftBtn.style.display = 'inline-block';
+        } else {
+            localStorage.removeItem(getDraftKey());
+            clearDraftBtn.style.display = 'none';
+        }
+    }
+
+    // Clear Draft Button
+    clearDraftBtn.addEventListener('click', function() {
+        if(confirm("Are you sure you want to clear all checked members?")) {
+            localStorage.removeItem(getDraftKey());
+            location.reload(); // Reload to reset the UI
+        }
+    });
+
+    // Clear localStorage when the form is submitted
+    form.addEventListener('submit', function() {
+        if (!isEditMode) {
+            localStorage.removeItem(getDraftKey());
+        }
+    });
+
+    // Live Search
+    searchInput.addEventListener('input', function () {
+        const query = this.value.toLowerCase();
+        items.forEach(item => {
+            const name = item.dataset.name;
+            if (name.includes(query)) {
+                item.style.display = 'flex';
+            } else {
+                item.style.display = 'none';
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

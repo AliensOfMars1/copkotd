@@ -1,0 +1,22 @@
+{% if missing_members %}
+<div class="card shadow-sm border-0 mb-4 border-start border-4 border-danger">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+    <strong class="text-danger">
+      <i class="bi bi-people-fill me-2"></i> Let's Check on Our Family
+    </strong>
+    <span class="badge bg-danger rounded-pill">{{ missing_members|length }} Members</span>
+  </div>
+  <div class="card-body">
+    <p class="text-muted small mb-3">
+      We miss these members! They have been absent from Sunday service for three consecutive weeks.
+    </p>
+    <div class="d-flex flex-wrap gap-2">
+      {% for m in missing_members %}
+        <a href="{{ url_for('members.view_member', member_id=m.id) }}" class="badge bg-light text-dark border p-2 text-decoration-none d-flex align-items-center gap-2">
+           <i class="bi bi-person-exclamation text-danger"></i> {{ m.full_name }}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}

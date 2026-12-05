@@ -8,10 +8,9 @@ from app.models.homepage import HomepageContent
 from app.models.site_setting import SiteSetting
 from app.models.gallery import GalleryPhoto
 from app.models.health import HealthArticle
-
-# ── Phase 3 Models ──
 from app.models.member_ministry import MemberMinistry
 from app.models.ministry_report import MinistryReport
+from app.models.attendance import AttendanceEvent, AttendanceRecord
 
 __all__ = [
     "Ministry",
@@ -24,4 +23,6 @@ __all__ = [
     "HealthArticle",
     "MemberMinistry",
     "MinistryReport",
+    "AttendanceEvent",
+    "AttendanceRecord",
 ]

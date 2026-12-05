@@ -16,6 +16,15 @@
 </li>
 {% endif %}
 
+  {% if current_user.role in ['super_admin', 'admin', 'records_officer', 'data_officer'] %}
+  <li class="nav-item">
+    <a class="nav-link {% if request.endpoint and request.endpoint.startswith('attendance.') %}active{% endif %}"
+       href="{{ url_for('attendance.list_events') }}">
+      <i class="bi bi-check2-square"></i> <span>Attendance</span>
+    </a>
+  </li>
+  {% endif %}
+
 {# ── Families ── #}
 {% if current_user.role in ['super_admin', 'admin', 'records_officer'] %}
 <li>

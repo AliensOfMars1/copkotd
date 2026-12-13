@@ -53,6 +53,7 @@ class HomepageContent(db.Model):
         if self.expires_at and self.expires_at < now:
             return False
         return True
-
+    # ── Sermon Resources (Phase 2) ──
+    resources = db.relationship("SermonResource", backref="sermon", lazy="dynamic", cascade="all, delete-orphan")
     def __repr__(self):
         return f"<HomepageContent {self.content_type}: {self.title}>"

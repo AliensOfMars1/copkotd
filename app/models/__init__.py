@@ -11,6 +11,7 @@ from app.models.health import HealthArticle
 from app.models.member_ministry import MemberMinistry
 from app.models.ministry_report import MinistryReport
 from app.models.attendance import AttendanceEvent, AttendanceRecord
+from app.models.sermon_resource import SermonResource
 
 __all__ = [
     "Ministry",
@@ -25,4 +26,5 @@ __all__ = [
     "MinistryReport",
     "AttendanceEvent",
     "AttendanceRecord",
+    "SermonResource",
 ]

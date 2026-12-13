@@ -504,25 +504,25 @@
                         {% set is_word = 'DOC' in primary.resource_type %}
                         {% set is_audio = 'MP3' in primary.resource_type or 'AUDIO' in primary.resource_type %}
 
-                        <div class="card shadow-sm border-0 w-100 d-flex align-items-center justify-content-center" 
-                             style="background: {% if is_ppt %}#fff7ed{% elif is_pdf %}#fef2f2{% elif is_word %}#eff6ff{% elif is_audio %}#f5f3ff{% else %}#f9fafb{% endif %}; min-height: 300px;">
+                        <div class="card shadow-sm border-0 sermon-preview-card d-flex align-items-center justify-content-center" 
+                             style="background: {% if is_ppt %}#fff7ed{% elif is_pdf %}#fef2f2{% elif is_word %}#eff6ff{% elif is_audio %}#f5f3ff{% else %}#f9fafb{% endif %};">
                             
-                            <div class="card-body text-center py-5">
-                                <div class="mb-4 d-inline-flex align-items-center justify-content-center rounded-circle" 
-                                     style="width: 100px; height: 100px; font-size: 3rem; color: white; 
-                                            background: {% if is_ppt %}#f97316{% elif is_pdf %}#ef4444{% elif is_word %}#3b82f6{% elif is_audio %}#8b5cf6{% else %}#6b7280{% endif %};">
+                            <div class="card-body text-center py-5 px-2 w-100 overflow-hidden">
+                                
+                                <div class="sermon-preview-icon" 
+                                     style="background: {% if is_ppt %}#f97316{% elif is_pdf %}#ef4444{% elif is_word %}#3b82f6{% elif is_audio %}#8b5cf6{% else %}#6b7280{% endif %};">
                                     <i class="bi {% if is_ppt %}bi-file-earmark-slides{% elif is_pdf %}bi-file-earmark-pdf{% elif is_word %}bi-file-earmark-word{% elif is_audio %}bi-headphones{% else %}bi-file-earmark{% endif %}"></i>
                                 </div>
                                 
-                                <h4 class="mb-2 px-3 text-truncate" style="font-weight: 800; max-width: 100%;">{{ primary.title }}</h4>
-                                <p class="text-muted mb-4 text-uppercase" style="letter-spacing: 1px; font-size: 0.8rem;">{{ primary.resource_type }} File</p>
+                                <h4 class="sermon-preview-title px-3">{{ primary.title }}</h4>
+                                <p class="text-muted text-uppercase sermon-preview-subtitle">{{ primary.resource_type }} File</p>
                                 
                                 {% if is_audio %}
-                                    <audio controls style="width: 100%; max-width: 300px;">
+                                    <audio controls class="w-100 mx-auto" style="max-width: 300px;">
                                         <source src="{{ primary.file_url }}" type="audio/mpeg">
                                     </audio>
                                 {% else %}
-                                    <a href="{{ primary.file_url }}" target="_blank" class="btn btn-dark rounded-pill px-4 py-2 mt-2">
+                                    <a href="{{ primary.file_url }}" target="_blank" class="btn btn-dark rounded-pill mt-2">
                                         <i class="bi bi-download me-2"></i> Download {{ primary.resource_type }}
                                     </a>
                                 {% endif %}

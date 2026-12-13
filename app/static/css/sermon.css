@@ -1,0 +1,77 @@
+/* ============================================ */
+/* SERMON SECTION                                */
+/* ============================================ */
+
+/* --- Resource Cards --- */
+.resource-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    border-left: 5px solid #ccc;
+    overflow: hidden; /* Prevents content from breaking out */
+}
+
+.resource-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.08);
+}
+
+/* Color themes */
+.resource-ppt { border-left-color: #f97316; background: #fff7ed; }
+.resource-pdf { border-left-color: #ef4444; background: #fef2f2; }
+.resource-word { border-left-color: #3b82f6; background: #eff6ff; }
+.resource-audio { border-left-color: #8b5cf6; background: #f5f3ff; }
+.resource-other { border-left-color: #6b7280; background: #f9fafb; }
+
+.resource-icon-circle {
+    width: 48px; 
+    height: 48px;
+    display: flex; 
+    align-items: center; 
+    justify-content: center;
+    border-radius: 12px; 
+    font-size: 1.5rem; 
+    color: #fff;
+    flex-shrink: 0; /* Prevents icon from shrinking */
+}
+
+.icon-ppt { background: #f97316; }
+.icon-pdf { background: #ef4444; }
+.icon-word { background: #3b82f6; }
+.icon-audio { background: #8b5cf6; }
+.icon-other { background: #6b7280; }
+
+/* --- Mobile Fixes --- */
+@media (max-width: 768px) {
+    /* Stack the grid columns */
+    .sermon-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+    }
+    .sermon-media, .sermon-info {
+        width: 100%;
+    }
+    
+    /* Make resource cards more compact */
+    .resource-card {
+        padding: 0.75rem !important;
+    }
+    .resource-icon-circle {
+        width: 40px;
+        height: 40px;
+        font-size: 1.2rem;
+    }
+    
+    /* Make buttons smaller and full width inside their container */
+    .resource-card .btn {
+        padding: 0.35rem 0.6rem;
+        font-size: 0.75rem;
+    }
+
+    /* Handle the big preview card on mobile */
+    .sermon-media .card-body {
+        padding: 1.5rem 1rem !important;
+    }
+    .sermon-media .card-body h4 {
+        font-size: 1.2rem;
+    }
+}

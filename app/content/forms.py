@@ -42,10 +42,22 @@ class EventForm(FlaskForm):
 class SermonForm(FlaskForm):
     title = StringField("Sermon Title", validators=[DataRequired(), Length(max=200)])
     speaker = StringField("Speaker", validators=[DataRequired(), Length(max=120)])
-    body = TextAreaField("Description / Series Notes", validators=[Optional()])
     event_date = DateField("Sermon Date", validators=[DataRequired()])
-    video_url = StringField("Video URL (YouTube Link)", validators=[Optional(), Length(max=500)])
     
+    # The new fields
+    body = TextAreaField("Sermon Summary / Notes (Optional)", validators=[Optional()])
+    video_url = StringField("Video URL (YouTube Link) - Optional", validators=[Optional(), Length(max=500)])
+    
+    # File uploads
+    file_1 = FileField("Upload Resource 1 (PPTX, PDF, MP3, DOCX)", validators=[Optional()])
+    file_1_title = StringField("Resource 1 Title (e.g., Slides)", validators=[Optional(), Length(max=120)])
+    
+    file_2 = FileField("Upload Resource 2 (Optional)", validators=[Optional()])
+    file_2_title = StringField("Resource 2 Title", validators=[Optional(), Length(max=120)])
+    
+    file_3 = FileField("Upload Resource 3 (Optional)", validators=[Optional()])
+    file_3_title = StringField("Resource 3 Title", validators=[Optional(), Length(max=120)])
+
     submit = SubmitField("Save Sermon")
 
 

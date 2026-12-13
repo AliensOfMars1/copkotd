@@ -3,7 +3,7 @@
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-  <h2 class="mb-0">Latest Sermon</h2>
+  <h2 class="mb-0">Latest Sermon & Resources</h2>
   <a href="{{ url_for('content.dashboard') }}" class="btn btn-outline-secondary btn-sm">Back</a>
 </div>
 
@@ -15,9 +15,11 @@
   </div>
 {% endmacro %}
 
-<form method="post" novalidate>
+<form method="post" enctype="multipart/form-data" novalidate>
   {{ form.hidden_tag() }}
+  
   <div class="card mb-3">
+    <div class="card-header bg-white"><strong>Sermon Details</strong></div>
     <div class="card-body row g-3">
       {{ render_field(form.title, 12) }}
       {{ render_field(form.speaker, 6) }}
@@ -26,26 +28,46 @@
       {{ render_field(form.body, 12) }}
     </div>
   </div>
-  <div class="d-flex gap-2">
+
+  <div class="card mb-3">
+    <div class="card-header bg-white"><strong>Attach Resources (Optional)</strong></div>
+    <div class="card-body row g-3">
+      <div class="col-12"><p class="text-muted small mb-0">Upload presentation slides (PPTX, PDF), audio recordings (MP3), or text documents.</p></div>
+      
+      <div class="col-md-8">{{ form.file_1.label(class="form-label") }}{{ form.file_1(class="form-control") }}</div>
+      <div class="col-md-4">{{ form.file_1_title.label(class="form-label") }}{{ form.file_1_title(class="form-control", placeholder="e.g., Presentation Slides") }}</div>
+      
+      <div class="col-md-8">{{ form.file_2.label(class="form-label") }}{{ form.file_2(class="form-control") }}</div>
+      <div class="col-md-4">{{ form.file_2_title.label(class="form-label") }}{{ form.file_2_title(class="form-control", placeholder="e.g., Audio Recording") }}</div>
+      
+      <div class="col-md-8">{{ form.file_3.label(class="form-label") }}{{ form.file_3(class="form-control") }}</div>
+      <div class="col-md-4">{{ form.file_3_title.label(class="form-label") }}{{ form.file_3_title(class="form-control", placeholder="e.g., Sermon Notes") }}</div>
+    </div>
+  </div>
+
+  <div class="d-flex gap-2 mb-4">
     {{ form.submit(class="btn btn-primary") }}
     <a class="btn btn-outline-secondary" href="{{ url_for('content.dashboard') }}">Cancel</a>
   </div>
 </form>
-{% endblock %}
 
-{% block scripts %}
-<script>
-  document.addEventListener('DOMContentLoaded', function() {
-    const textarea = document.getElementById('{{ form.body.id }}');
-    if (textarea) {
-      const autoExpand = () => {
-        textarea.style.height = 'auto';
-        textarea.style.height = (textarea.scrollHeight) + 'px';
-        textarea.style.overflowY = 'hidden';
-      };
-      autoExpand();
-      textarea.addEventListener('input', autoExpand);
-    }
-  });
-</script>
+{% if sermon and sermon.resources %}
+<div class="card shadow-sm border-0">
+  <div class="card-header bg-white"><strong>Existing Resources</strong></div>
+  <ul class="list-group list-group-flush">
+    {% for r in sermon.resources %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+      <div>
+        <span class="badge bg-secondary me-2">{{ r.resource_type }}</span>
+        <a href="{{ r.file_url }}" target="_blank">{{ r.title }}</a>
+      </div>
+      <form method="post" action="{{ url_for('content.delete_sermon_resource', resource_id=r.id) }}" onsubmit="return confirm('Delete this resource permanently?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
 {% endblock %}

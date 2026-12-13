@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_required, current_user
 from app.extensions import db
 from app.auth.decorators import role_required
+from app.models.sermon_resource import SermonResource
 from app.utils.roles import Role
 from app.models.homepage import HomepageContent
 from app.content.forms import AnnouncementForm, EventForm
@@ -220,30 +221,74 @@ def delete_event(id):
 @login_required
 @role_required(*ALLOWED_ROLES)
 def edit_sermon():
-    # Get the latest sermon if it exists
     sermon = HomepageContent.query.filter_by(content_type="sermon").order_by(HomepageContent.created_at.desc()).first()
     form = SermonForm(obj=sermon)
     
     if form.validate_on_submit():
         if not sermon:
-            # Create first sermon
             sermon = HomepageContent(content_type="sermon", created_by=current_user.id)
             db.session.add(sermon)
+            db.session.flush() # Get sermon.id
             
         sermon.title = form.title.data.strip()
         sermon.speaker = form.speaker.data.strip()
         sermon.body = form.body.data.strip()
         sermon.event_date = form.event_date.data
-        sermon.video_url = form.video_url.data.strip()
+        sermon.video_url = form.video_url.data.strip() if form.video_url.data else None
         sermon.is_published = True
         sermon.updated_by = current_user.id
         
+        # Handle file uploads (Up to 3)
+        from app.utils.cloudinary import upload_raw_file
+        files_data = [
+            (form.file_1.data, form.file_1_title.data, "Slides"),
+            (form.file_2.data, form.file_2_title.data, "Audio"),
+            (form.file_3.data, form.file_3_title.data, "Notes")
+        ]
+        
+        for file_obj, title, fallback_title in files_data:
+            if file_obj and file_obj.filename:
+                try:
+                    result = upload_raw_file(file_obj, folder="kotd/sermons")
+                    # Get file extension for type (e.g., "PDF")
+                    ext = result["url"].split('.')[-1].upper()
+                    
+                    resource = SermonResource(
+                        sermon_id=sermon.id,
+                        title=title or fallback_title,
+                        resource_type=ext,
+                        file_url=result["url"],
+                        public_id=result["public_id"]
+                    )
+                    db.session.add(resource)
+                except Exception as e:
+                    flash(f"Failed to upload {file_obj.filename}: {e}", "warning")
+        
         db.session.commit()
-        flash("Latest sermon updated.", "success")
+        flash("Sermon and resources updated successfully.", "success")
         return redirect(url_for("content.dashboard"))
         
     return render_template("content/sermon_form.html", form=form, sermon=sermon)
 
+
+@content_bp.route("/sermon/resource/<int:resource_id>/delete", methods=["POST"])
+@login_required
+@role_required(*ALLOWED_ROLES)
+def delete_sermon_resource(resource_id):
+    from app.utils.cloudinary import delete_raw_file
+    resource = SermonResource.query.get_or_404(resource_id)
+    
+    # Delete from Cloudinary
+    if resource.public_id:
+        try:
+            delete_raw_file(resource.public_id)
+        except Exception:
+            pass
+            
+    db.session.delete(resource)
+    db.session.commit()
+    flash("Resource deleted.", "info")
+    return redirect(url_for("content.edit_sermon"))
 
 # ── SERVICE TIMES ───────────────────────────────────────────
 

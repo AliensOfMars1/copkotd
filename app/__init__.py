@@ -82,7 +82,6 @@ def create_app(config_class=Config):
     from app.attendance.device_api import device_api_bp
 
 
-
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(dashboard_bp)
@@ -99,5 +98,5 @@ def create_app(config_class=Config):
     app.register_blueprint(health_bp)
     app.register_blueprint(ministry_reports_bp)
     app.register_blueprint(attendance_bp)    
-    app.register_blueprint(device_api_bp)   
+    app.register_blueprint(device_api_bp)
     return app

@@ -73,6 +73,30 @@
         .icon-word { background: #3b82f6; }
         .icon-audio { background: #8b5cf6; }
         .icon-other { background: #6b7280; }
+
+        /* Sermon Section Mobile Fix */
+        @media (max-width: 768px) {
+            .sermon-grid {
+                display: flex;
+                flex-direction: column;
+                gap: 2rem;
+            }
+            .sermon-media, .sermon-info {
+                width: 100%;
+            }
+            .resource-card {
+                padding: 0.75rem !important;
+            }
+            .resource-icon-circle {
+                width: 40px;
+                height: 40px;
+                font-size: 1.2rem;
+            }
+            .resource-card .btn {
+                padding: 0.35rem 0.6rem;
+                font-size: 0.75rem;
+            }
+        }
     </style>
 </head>
 <body>
@@ -457,11 +481,12 @@
             </div>
 
             {% if current_sermon %}
-            <div class="sermon-grid">
-                <div class="sermon-media fade-in">
+            <div class="row g-4 align-items-center">
+                <!-- Media Column -->
+                <div class="col-12 col-lg-6 sermon-media fade-in">
                     {% if sermon_thumbnail %}
                         <!-- 1. YouTube Video Exists -->
-                        <div class="video-thumbnail" onclick="window.open('{{ current_sermon.video_url }}', '_blank')">
+                        <div class="video-thumbnail w-100" onclick="window.open('{{ current_sermon.video_url }}', '_blank')">
                             <img src="{{ sermon_thumbnail }}"
                                  alt="{{ current_sermon.title }}"
                                  onerror="this.src='https://img.youtube.com/vi/{{ sermon_video_id }}/hqdefault.jpg';">
@@ -471,25 +496,24 @@
                         </div>
                     
                     {% elif current_sermon.resources.count() > 0 %}
-                        <!-- 2. No Video, But Resources Exist (Show the First Resource as a big preview) -->
+                        <!-- 2. No Video, But Resources Exist -->
                         {% set primary = current_sermon.resources.first() %}
                         {% set is_ppt = 'PPT' in primary.resource_type or 'PPTX' in primary.resource_type %}
                         {% set is_pdf = 'PDF' in primary.resource_type %}
                         {% set is_word = 'DOC' in primary.resource_type %}
                         {% set is_audio = 'MP3' in primary.resource_type or 'AUDIO' in primary.resource_type %}
 
-                        <div class="card shadow-sm border-0 h-100 d-flex align-items-center justify-content-center" 
+                        <div class="card shadow-sm border-0 w-100 d-flex align-items-center justify-content-center" 
                              style="background: {% if is_ppt %}#fff7ed{% elif is_pdf %}#fef2f2{% elif is_word %}#eff6ff{% elif is_audio %}#f5f3ff{% else %}#f9fafb{% endif %}; min-height: 300px;">
                             
-                            <div class="card-body text-center">
-                                <!-- Big Icon -->
+                            <div class="card-body text-center py-5">
                                 <div class="mb-4 d-inline-flex align-items-center justify-content-center rounded-circle" 
                                      style="width: 100px; height: 100px; font-size: 3rem; color: white; 
                                             background: {% if is_ppt %}#f97316{% elif is_pdf %}#ef4444{% elif is_word %}#3b82f6{% elif is_audio %}#8b5cf6{% else %}#6b7280{% endif %};">
                                     <i class="bi {% if is_ppt %}bi-file-earmark-slides{% elif is_pdf %}bi-file-earmark-pdf{% elif is_word %}bi-file-earmark-word{% elif is_audio %}bi-headphones{% else %}bi-file-earmark{% endif %}"></i>
                                 </div>
                                 
-                                <h4 class="mb-2" style="font-weight: 800;">{{ primary.title }}</h4>
+                                <h4 class="mb-2 px-3 text-truncate" style="font-weight: 800; max-width: 100%;">{{ primary.title }}</h4>
                                 <p class="text-muted mb-4 text-uppercase" style="letter-spacing: 1px; font-size: 0.8rem;">{{ primary.resource_type }} File</p>
                                 
                                 {% if is_audio %}
@@ -506,7 +530,7 @@
                     
                     {% else %}
                         <!-- 3. Nothing (Just text) -->
-                        <div class="card shadow-sm border-0" style="background: #f8f9fa; min-height: 300px; display: flex; align-items: center; justify-content: center;">
+                        <div class="card shadow-sm border-0 w-100" style="background: #f8f9fa; min-height: 300px; display: flex; align-items: center; justify-content: center;">
                             <div class="card-body text-center">
                                 <div class="mb-3" style="font-size: 4rem;">📝</div>
                                 <h4 class="mb-3">Sermon Notes</h4>
@@ -516,15 +540,16 @@
                     {% endif %}
                 </div>
                 
-                <div class="sermon-info fade-in">
+                <!-- Info Column -->
+                <div class="col-12 col-lg-6 sermon-info fade-in">
                     <span class="sermon-series">{{ current_sermon.body or 'Current Series' }}</span>
-                    <h3>"{{ current_sermon.title }}"</h3>
+                    <h3 class="mt-2">"{{ current_sermon.title }}"</h3>
                     <p class="sermon-speaker">{{ current_sermon.speaker }}</p>
                     <p class="sermon-date">{{ current_sermon.event_date.strftime('%B %d, %Y') }}</p>
                     
                     <div class="sermon-actions mb-4">
                         {% if current_sermon.video_url %}
-                        <a href="{{ current_sermon.video_url }}" target="_blank" class="btn btn-primary">Watch Video</a>
+                        <a href="{{ current_sermon.video_url }}" target="_blank" class="btn btn-primary w-100 w-sm-auto">Watch Video</a>
                         {% endif %}
                     </div>
 
@@ -554,7 +579,7 @@
                                     <div class="resource-icon-circle {{ icon_class }} flex-shrink-0">
                                         <i class="bi {{ icon }}"></i>
                                     </div>
-                                    <div style="min-width: 0; overflow: hidden; flex: 1 1 auto;">
+                                    <div class="flex-grow-1" style="min-width: 0;">
                                         <div class="fw-bold text-dark text-truncate">{{ r.title }}</div>
                                         <div class="text-muted small text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.5px;">{{ r.resource_type }} File</div>
                                     </div>
@@ -563,22 +588,21 @@
                                     <div class="flex-shrink-0">
                                         {% if is_audio %}
                                             <button class="btn btn-sm btn-dark rounded-pill px-3" type="button" data-bs-toggle="collapse" data-bs-target="#audioPlayer-{{ r.id }}" aria-expanded="false">
-                                                <i class="bi bi-play-circle me-1"></i> Play
+                                                <i class="bi bi-play-circle me-1"></i> <span class="d-none d-sm-inline">Play</span>
                                             </button>
                                         {% else %}
                                             <a href="{{ r.file_url }}" target="_blank" class="btn btn-sm btn-dark rounded-pill px-3">
-                                                <i class="bi bi-download me-1"></i> Get File
+                                                <i class="bi bi-download me-1"></i> <span class="d-none d-sm-inline">Get File</span>
                                             </a>
                                         {% endif %}
                                     </div>
                                 </div>
 
-                                <!-- Audio Player (Hidden by default, toggled by Play button) -->
+                                <!-- Audio Player -->
                                 {% if is_audio %}
                                 <div class="collapse mt-3" id="audioPlayer-{{ r.id }}">
                                     <audio controls style="width: 100%;">
                                         <source src="{{ r.file_url }}" type="audio/mpeg">
-                                        Your browser does not support the audio element.
                                     </audio>
                                 </div>
                                 {% endif %}
@@ -588,7 +612,7 @@
                     </div>
                     {% endif %}
                     
-                    <!-- If there's text notes, show them -->
+                    <!-- Text notes -->
                     {% if current_sermon.body %}
                     <div class="mt-4 pt-4 border-top">
                         <h5 class="mb-2" style="font-weight: 700; font-size: 1rem;">Notes</h5>
@@ -610,7 +634,6 @@
                 <h2>Generosity Changes Everything</h2>
                 <p class="giving-text">Your giving makes a difference fueling ministry, reaching our city, and transforming lives around the world.</p>
                 <div class="giving-buttons">
-                    <!-- <a href="#" class="btn btn-white">Support Us</a> -->
                     <a href="#" class="btn btn-outline-white">Support Us</a>
                 </div>
             </div>
